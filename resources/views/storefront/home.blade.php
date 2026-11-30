@@ -27,8 +27,20 @@
                         @endphp
                         <div class="banner-slide" role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} de {{ $banners->count() }}"
                              x-show="current === {{ $i }}" x-transition.opacity.duration.400ms @if ($i > 0) x-cloak @endif>
+                            {{-- Fundo: a mesma imagem preenchendo tudo, escurecida (aparece onde a imagem principal não cobre). --}}
+                            <picture class="banner-bg" aria-hidden="true">
+                                @if ($mobile)
+                                    <source media="(max-width: 760px)" srcset="{{ $mobile }}">
+                                @endif
+                                <img src="{{ $desktop }}" alt="" @if ($i > 0) loading="lazy" @endif>
+                            </picture>
+                            <span class="banner-shade" aria-hidden="true"></span>
+
+                            {{-- Frente: a imagem inteira, no tamanho original, sem cortes. --}}
                             @if ($href)
-                                <a href="{{ $href }}" @if ($banner->open_in_new_tab) target="_blank" rel="noopener" @endif>
+                                <a href="{{ $href }}" class="banner-front" @if ($banner->open_in_new_tab) target="_blank" rel="noopener" @endif>
+                            @else
+                                <div class="banner-front">
                             @endif
                             <picture>
                                 @if ($mobile)
@@ -38,6 +50,8 @@
                             </picture>
                             @if ($href)
                                 </a>
+                            @else
+                                </div>
                             @endif
                         </div>
                     @endforeach
