@@ -9,6 +9,12 @@
     <meta name="description" content="{{ $description }}">
     <meta property="og:title" content="{{ config('app.name') }} — catálogo online com pedidos pelo WhatsApp">
     <meta property="og:description" content="{{ $description }}">
+    @if ($platformLogo = \App\Support\Platform::logoUrl())
+        {{-- Só nas páginas da plataforma: as vitrines continuam com a logo de cada loja. --}}
+        <link rel="icon" href="{{ $platformLogo }}">
+        <link rel="apple-touch-icon" href="{{ $platformLogo }}">
+        <meta property="og:image" content="{{ url($platformLogo) }}">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Instrument+Serif:ital@0;1&display=swap">

@@ -39,6 +39,7 @@ class PlatformBrandingTest extends TestCase
 
         $this->actingAs($this->admin)->get('/admin')->assertOk()->assertSee('ExiboMais');
         $this->assertNull(Platform::logoUrl());
+        $this->get('/')->assertDontSee('rel="icon"', false);
     }
 
     public function test_admin_uploads_and_removes_the_logo(): void
@@ -58,6 +59,10 @@ class PlatformBrandingTest extends TestCase
         $url = Platform::logoUrl();
         $this->get('/')->assertSee('src="'.$url.'"', false)->assertSee('class="brand-logo"', false);
         $this->get('/admin')->assertSee($url, false);
+
+        // Favicon da plataforma só no site; a vitrine continua sem ele (usa a logo da loja, quando houver).
+        $this->get('/')->assertSee('<link rel="icon" href="'.$url.'">', false);
+        $this->get('/atelierlume')->assertDontSee('<link rel="icon" href="'.$url.'">', false);
 
         Livewire::test(PlatformSettings::class)->call('removeLogo');
 
