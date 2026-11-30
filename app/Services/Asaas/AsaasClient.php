@@ -23,7 +23,7 @@ class AsaasClient
         return Http::baseUrl(rtrim((string) config('services.asaas.url'), '/'))
             ->withHeaders([
                 'access_token' => $key,
-                'User-Agent' => 'Provador/1.0',
+                'User-Agent' => preg_replace('/[^A-Za-z0-9]/', '', (string) config('app.name')).'/1.0',
             ])
             ->acceptJson()
             ->asJson()

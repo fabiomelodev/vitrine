@@ -5,10 +5,10 @@
         <div class="notice notice-amber">Modelo inicial. Revise com um advogado e preencha os campos entre colchetes antes de publicar.</div>
 
         <h2>1. Quem somos</h2>
-        <p>O Provador é uma plataforma de catálogo online{{ \App\Support\Platform::operatedBy() }}, com sede em [CIDADE/UF] ("Provador", "nós"). Contato: [E-MAIL DE SUPORTE].</p>
+        <p>O {{ config('app.name') }} é uma plataforma de catálogo online{{ \App\Support\Platform::operatedBy() }}, com sede em [CIDADE/UF] ("{{ config('app.name') }}", "nós"). Contato: [E-MAIL DE SUPORTE].</p>
 
-        <h2>2. O que o Provador oferece</h2>
-        <p>Permitimos que lojistas criem uma vitrine online, cadastrem produtos e recebam pedidos enviados pelos clientes via WhatsApp. O Provador <strong>não processa pagamentos, não entrega produtos e não é parte da venda</strong>: preço, estoque, pagamento, entrega, trocas e garantias são combinados diretamente entre o lojista e o cliente.</p>
+        <h2>2. O que o {{ config('app.name') }} oferece</h2>
+        <p>Permitimos que lojistas criem uma vitrine online, cadastrem produtos e recebam pedidos enviados pelos clientes via WhatsApp. O {{ config('app.name') }} <strong>não processa pagamentos, não entrega produtos e não é parte da venda</strong>: preço, estoque, pagamento, entrega, trocas e garantias são combinados diretamente entre o lojista e o cliente.</p>
 
         <h2>3. Cadastro e conta</h2>
         <p>Para usar o painel, o lojista deve informar dados verdadeiros e manter a senha em sigilo. O lojista é responsável por todas as ações feitas com sua conta e pelos usuários que convidar para a loja.</p>
@@ -22,7 +22,7 @@
         <p>O lojista é o único responsável pelos produtos anunciados, pelas fotos e textos publicados, pela veracidade de preços e disponibilidade, pelo atendimento aos clientes e pelo cumprimento do Código de Defesa do Consumidor e demais leis aplicáveis. É proibido anunciar produtos ilícitos, falsificados ou que violem direitos de terceiros.</p>
 
         <h2>6. Dados dos clientes da loja</h2>
-        <p>Os dados que os clientes informam ao enviar um pedido (nome e WhatsApp) são tratados pelo lojista, que é o controlador desses dados. O Provador atua como operador, armazenando-os para exibição no painel da loja, conforme a <a href="{{ url('privacidade') }}">Política de privacidade</a>.</p>
+        <p>Os dados que os clientes informam ao enviar um pedido (nome e WhatsApp) são tratados pelo lojista, que é o controlador desses dados. O {{ config('app.name') }} atua como operador, armazenando-os para exibição no painel da loja, conforme a <a href="{{ url('privacidade') }}">Política de privacidade</a>.</p>
 
         <h2>7. Disponibilidade e limites</h2>
         <p>Buscamos manter o serviço disponível, mas podem ocorrer interrupções para manutenção ou por fatores fora do nosso controle. O plano pode ter limites de uso (como número de produtos), informados no painel.</p>

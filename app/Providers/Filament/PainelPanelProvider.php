@@ -8,6 +8,7 @@ use App\Filament\Painel\Pages\Tenancy\RegisterStore;
 use App\Http\Middleware\EnsureStoreHasSubscription;
 use App\Http\Middleware\EnsureStoreIsActive;
 use App\Models\Store;
+use App\Support\Platform;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -38,7 +39,10 @@ class PainelPanelProvider extends PanelProvider
             ->registration(Register::class)
             ->passwordReset()
             ->profile()
-            ->brandName('Provador')
+            // Logo enviada em Configurações; sem logo, o Filament mostra o nome (APP_NAME).
+            ->brandName(fn (): string => Platform::name())
+            ->brandLogo(fn (): ?string => Platform::logoUrl())
+            ->brandLogoHeight('2.25rem')
             ->colors([
                 'primary' => Color::Stone,
             ])

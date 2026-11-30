@@ -68,7 +68,7 @@ class StartSubscription
             'value' => (float) $plan->price,
             'nextDueDate' => $firstDue->toDateString(),
             'cycle' => 'MONTHLY',
-            'description' => "Assinatura Provador — {$store->name}",
+            'description' => 'Assinatura '.config('app.name').' — '.$store->name,
             'externalReference' => 'store:'.$store->getKey(),
         ]);
 

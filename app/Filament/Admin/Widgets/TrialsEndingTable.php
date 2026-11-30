@@ -52,7 +52,7 @@ class TrialsEndingTable extends TableWidget
                     ->icon(Heroicon::OutlinedChatBubbleOvalLeft)
                     ->color('success')
                     ->visible(fn (Store $record) => filled($record->whatsapp))
-                    ->url(fn (Store $record) => $record->whatsappUrl('Olá! Aqui é do Provador. Vi que o teste da '.$record->name.' termina em breve. Posso ajudar em algo para você continuar com a vitrine?'), shouldOpenInNewTab: true),
+                    ->url(fn (Store $record) => $record->whatsappUrl('Olá! Aqui é da equipe '.config('app.name').'. Vi que o teste da '.$record->name.' termina em breve. Posso ajudar em algo para você continuar com a vitrine?'), shouldOpenInNewTab: true),
                 Action::make('maisDias')
                     ->label('+7 dias')
                     ->icon(Heroicon::OutlinedCalendarDays)

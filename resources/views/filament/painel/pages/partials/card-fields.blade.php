@@ -1,4 +1,4 @@
-{{-- Campos do cartão (usados em "Assinar" e em "Trocar cartão"). Nada disso é gravado no Provador. --}}
+{{-- Campos do cartão (usados em "Assinar" e em "Trocar cartão"). Nada disso é gravado no {{ config('app.name') }}. --}}
 @php
     $field = 'display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500';
     $error = 'color: rgb(220 38 38); font-size: .8rem';
@@ -43,5 +43,5 @@
 </div>
 <p style="margin: 0; font-size: .8rem; opacity: .75; display: flex; gap: .375rem; align-items: center">
     <x-filament::icon icon="heroicon-o-lock-closed" style="width: 1rem; height: 1rem; flex: 0 0 auto" />
-    Os dados do cartão vão direto para o Asaas, nosso parceiro de pagamentos. O Provador guarda só a bandeira e os 4 últimos dígitos.
+    Os dados do cartão vão direto para o Asaas, nosso parceiro de pagamentos. O {{ config('app.name') }} guarda só a bandeira e os 4 últimos dígitos.
 </p>

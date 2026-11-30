@@ -101,7 +101,7 @@
                     <span class="eyebrow">Por que usar</span>
                     <h2 class="s-title">Pare de mandar <span class="serif">foto por foto</span></h2>
                     <p>Enquanto você atende no balcão, o celular não para: “tem no M?”, “manda da azul”, “quanto fica?”. Cada venda vira uma conversa longa, e quem espera desiste.</p>
-                    <p>Com o Provador, o cliente vê fotos, cores, tamanhos e preços sozinho e manda o pedido pronto.</p>
+                    <p>Com o {{ config('app.name') }}, o cliente vê fotos, cores, tamanhos e preços sozinho e manda o pedido pronto.</p>
                 </div>
             </div>
 
@@ -124,8 +124,8 @@
                     </ul>
                 </div>
                 <div class="compare-col">
-                    <div class="compare-label good">Com o Provador</div>
-                    <div class="chat" aria-label="Exemplo de pedido recebido pelo Provador">
+                    <div class="compare-label good">Com o {{ config('app.name') }}</div>
+                    <div class="chat" aria-label="Exemplo de pedido recebido pelo {{ config('app.name') }}">
                         <div class="bubble in order">Olá, Atelier Lume! Sou Marina e quero fazer o pedido <strong>#AL-1024</strong>:<br>
                             1x Vestido midi de linho — Azul / M — R$ 289,90<br>
                             1x Calça pantalona — Areia / 38 — R$ 229,90<br>
@@ -168,7 +168,7 @@
                 </div>
 
                 <div class="s-col">
-                    <div class="s-phone" style="margin-inline: auto" role="img" aria-label="Demonstração das telas do Provador">
+                    <div class="s-phone" style="margin-inline: auto" role="img" aria-label="Demonstração das telas do {{ config('app.name') }}">
                         <div class="s-screen">
                             <div class="s-notch"><span></span></div>
 
@@ -359,7 +359,7 @@
             <h2 class="s-title" style="margin-bottom: 24px">Dúvidas <span class="serif">frequentes</span></h2>
             <div class="s-faq">
                 <details open><summary>Preciso de CNPJ?</summary><p>Não. Você pode assinar com CPF ou CNPJ.</p></details>
-                <details><summary>O cliente paga pelo site?</summary><p>Não. O Provador é um catálogo: o cliente monta a sacola e envia o pedido pelo WhatsApp. Pagamento e entrega são combinados direto com você.</p></details>
+                <details><summary>O cliente paga pelo site?</summary><p>Não. O {{ config('app.name') }} é um catálogo: o cliente monta a sacola e envia o pedido pelo WhatsApp. Pagamento e entrega são combinados direto com você.</p></details>
                 <details><summary>O que acontece depois do teste grátis?</summary><p>Você assina para manter a vitrine no ar. Se não assinar, a vitrine sai do ar, mas seus produtos e pedidos continuam salvos para quando voltar.</p></details>
                 <details><summary>Posso cancelar quando quiser?</summary><p>Sim, pelo próprio painel. A vitrine fica no ar até o fim do período já pago.</p></details>
                 <details><summary>Funciona para outros segmentos além de roupas?</summary><p>Sim. Calçados, acessórios, cosméticos, decoração: qualquer loja que vende pelo WhatsApp.</p></details>

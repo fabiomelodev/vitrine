@@ -1,25 +1,59 @@
 <x-filament-panels::page>
-    <form wire:submit="save" style="max-width: 640px">
-        <x-filament::section heading="Dados da empresa" description="Opcionais. Quando preenchidos, aparecem no rodapé do site e nos Termos de uso e na Política de privacidade.">
-            <div style="display: flex; flex-direction: column; gap: 1rem">
-                <label style="display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500">Razão social
-                    <x-filament::input.wrapper :valid="! $errors->has('company_name')">
-                        <x-filament::input type="text" wire:model="company_name" placeholder="Ex.: Provador Tecnologia Ltda." />
-                    </x-filament::input.wrapper>
-                    @error('company_name')<span style="color: rgb(220 38 38); font-size: .8rem">{{ $message }}</span>@enderror
-                </label>
+    <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 640px">
+        <form wire:submit="saveLogo">
+            <x-filament::section heading="Logo" description="Aparece no topo dos painéis (admin e lojista) e no site. Sem logo, mostramos o nome {{ $platformName }} (APP_NAME do .env).">
+                <div style="display: flex; flex-direction: column; gap: 1rem">
+                    <div style="display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 1rem; border-radius: .75rem; border: 1px dashed color-mix(in oklab, currentColor 20%, transparent)">
+                        @if ($logo && $logo->isPreviewable())
+                            <img src="{{ $logo->temporaryUrl() }}" alt="Prévia da nova logo" style="max-height: 64px; max-width: 100%; object-fit: contain">
+                        @elseif ($logoUrl)
+                            <img src="{{ $logoUrl }}" alt="Logo atual da {{ $platformName }}" style="max-height: 64px; max-width: 100%; object-fit: contain">
+                        @else
+                            <span style="font-size: 1.25rem; font-weight: 600">{{ $platformName }}</span>
+                        @endif
+                    </div>
 
-                <label style="display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500">CNPJ
-                    <x-filament::input.wrapper :valid="! $errors->has('company_document')">
-                        <x-filament::input type="text" inputmode="numeric" wire:model="company_document" placeholder="00.000.000/0000-00" />
-                    </x-filament::input.wrapper>
-                    @error('company_document')<span style="color: rgb(220 38 38); font-size: .8rem">{{ $message }}</span>@enderror
-                </label>
+                    <label style="display: flex; flex-direction: column; gap: .375rem; font-size: .875rem; font-weight: 500">
+                        {{ $logoUrl ? 'Trocar a logo' : 'Enviar logo' }}
+                        <input type="file" wire:model="logo" accept="image/png,image/jpeg,image/webp" style="font-size: .875rem">
+                        <span style="font-weight: 400; opacity: .75">PNG com fundo transparente funciona melhor. Formato horizontal, com até 1 MB (ex.: 400 × 100 px).</span>
+                        <span wire:loading wire:target="logo" style="font-weight: 400; opacity: .75">Carregando a imagem…</span>
+                        @error('logo')<span style="color: rgb(220 38 38); font-size: .8rem; font-weight: 400">{{ $message }}</span>@enderror
+                    </label>
 
-                <div>
-                    <x-filament::button type="submit">Salvar</x-filament::button>
+                    <div style="display: flex; gap: .5rem; flex-wrap: wrap">
+                        <x-filament::button type="submit" wire:loading.attr="disabled" wire:target="logo,saveLogo">Salvar logo</x-filament::button>
+                        @if ($logoUrl)
+                            <x-filament::button color="danger" outlined wire:click="removeLogo"
+                                wire:confirm="Remover a logo? Os painéis e o site voltam a mostrar o nome {{ $platformName }}.">Remover logo</x-filament::button>
+                        @endif
+                    </div>
                 </div>
-            </div>
-        </x-filament::section>
-    </form>
+            </x-filament::section>
+        </form>
+
+        <form wire:submit="save">
+            <x-filament::section heading="Dados da empresa" description="Opcionais. Quando preenchidos, aparecem no rodapé do site e nos Termos de uso e na Política de privacidade.">
+                <div style="display: flex; flex-direction: column; gap: 1rem">
+                    <label style="display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500">Razão social
+                        <x-filament::input.wrapper :valid="! $errors->has('company_name')">
+                            <x-filament::input type="text" wire:model="company_name" placeholder="Ex.: {{ $platformName }} Tecnologia Ltda." />
+                        </x-filament::input.wrapper>
+                        @error('company_name')<span style="color: rgb(220 38 38); font-size: .8rem">{{ $message }}</span>@enderror
+                    </label>
+
+                    <label style="display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500">CNPJ
+                        <x-filament::input.wrapper :valid="! $errors->has('company_document')">
+                            <x-filament::input type="text" inputmode="numeric" wire:model="company_document" placeholder="00.000.000/0000-00" />
+                        </x-filament::input.wrapper>
+                        @error('company_document')<span style="color: rgb(220 38 38); font-size: .8rem">{{ $message }}</span>@enderror
+                    </label>
+
+                    <div>
+                        <x-filament::button type="submit">Salvar</x-filament::button>
+                    </div>
+                </div>
+            </x-filament::section>
+        </form>
+    </div>
 </x-filament-panels::page>

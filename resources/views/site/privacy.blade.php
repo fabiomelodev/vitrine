@@ -4,14 +4,14 @@
         <p class="muted">Última atualização: [DATA]</p>
         <div class="notice notice-amber">Modelo inicial. Revise com um advogado e preencha os campos entre colchetes antes de publicar.</div>
 
-        <p>Esta política explica como o Provador @if ($id = \App\Support\Platform::identification()) ({{ $id }}) @endif trata dados pessoais, de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).</p>
+        <p>Esta política explica como o {{ config('app.name') }} @if ($id = \App\Support\Platform::identification()) ({{ $id }}) @endif trata dados pessoais, de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).</p>
 
         <h2>1. Dados dos lojistas</h2>
         <p><strong>Quais:</strong> nome, e-mail, senha (armazenada de forma criptografada), dados da loja, WhatsApp e, para a assinatura, nome ou razão social, CPF/CNPJ, e-mail e telefone de cobrança.</p>
-        <p><strong>Para quê:</strong> criar e manter a conta, prestar o serviço, cobrar a assinatura, enviar avisos (como pedidos novos) e cumprir obrigações legais. Nesses casos o Provador é o <strong>controlador</strong> dos dados.</p>
+        <p><strong>Para quê:</strong> criar e manter a conta, prestar o serviço, cobrar a assinatura, enviar avisos (como pedidos novos) e cumprir obrigações legais. Nesses casos o {{ config('app.name') }} é o <strong>controlador</strong> dos dados.</p>
 
         <h2>2. Dados dos clientes das lojas</h2>
-        <p>Quando um cliente envia um pedido pela vitrine, coletamos <strong>nome, WhatsApp e os itens do pedido</strong>, que ficam disponíveis no painel da loja para o atendimento. A loja é a <strong>controladora</strong> desses dados e o Provador atua como <strong>operador</strong>, tratando-os apenas para viabilizar o pedido. Dúvidas sobre esses dados devem ser enviadas à loja; também podemos encaminhar pedidos de titulares pelo [E-MAIL DE SUPORTE].</p>
+        <p>Quando um cliente envia um pedido pela vitrine, coletamos <strong>nome, WhatsApp e os itens do pedido</strong>, que ficam disponíveis no painel da loja para o atendimento. A loja é a <strong>controladora</strong> desses dados e o {{ config('app.name') }} atua como <strong>operador</strong>, tratando-os apenas para viabilizar o pedido. Dúvidas sobre esses dados devem ser enviadas à loja; também podemos encaminhar pedidos de titulares pelo [E-MAIL DE SUPORTE].</p>
         <p>A sacola e os favoritos ficam salvos no navegador do cliente e na sessão, sem criação de conta.</p>
         <p>Também registramos <strong>estatísticas anônimas de uso da vitrine</strong> (visitas, produtos vistos, buscas, peças colocadas na sacola e a origem da visita, como Instagram ou Google) para mostrar métricas à loja. Esses registros não guardam IP, nome nem telefone: o visitante é identificado por um código que muda todo dia. As estatísticas são apagadas após 13 meses.</p>
 

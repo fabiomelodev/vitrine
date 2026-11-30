@@ -163,7 +163,7 @@
         </div>
         <div class="container footer-bottom">
             <span>© {{ now()->year }} {{ $store->name }}</span>
-            <span>Catálogo criado com <strong>Provador</strong></span>
+            <span>Catálogo criado com <strong>{{ config('app.name') }}</strong></span>
         </div>
     </footer>
 

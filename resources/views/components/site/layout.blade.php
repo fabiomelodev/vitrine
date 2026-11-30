@@ -5,9 +5,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ? $title.' — Provador' : 'Provador — catálogo online com pedidos pelo WhatsApp' }}</title>
+    <title>{{ $title ? $title.' — '.config('app.name') : config('app.name').' — catálogo online com pedidos pelo WhatsApp' }}</title>
     <meta name="description" content="{{ $description }}">
-    <meta property="og:title" content="Provador — catálogo online com pedidos pelo WhatsApp">
+    <meta property="og:title" content="{{ config('app.name') }} — catálogo online com pedidos pelo WhatsApp">
     <meta property="og:description" content="{{ $description }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,13 @@
     <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
     <header class="site-header">
         <div class="s-wrap header-row">
-            <a href="{{ url('/') }}" class="brand"><span class="brand-name">provador</span></a>
+            <a href="{{ url('/') }}" class="brand">
+                @if ($logo = \App\Support\Platform::logoUrl())
+                    <img src="{{ $logo }}" alt="{{ config('app.name') }}" class="brand-logo">
+                @else
+                    <span class="brand-name">{{ config('app.name') }}</span>
+                @endif
+            </a>
             <nav class="header-nav only-desktop" aria-label="Site">
                 <a href="{{ url('/') }}#funcionando">Veja funcionando</a>
                 <a href="{{ url('/') }}#recursos">Recursos</a>
@@ -40,7 +46,7 @@
     <footer class="site-footer">
         <div class="s-wrap footer-row">
             <div class="footer-info">
-                <strong>Provador</strong>
+                <strong>{{ config('app.name') }}</strong>
                 <span>Catálogo online com pedidos pelo WhatsApp.</span>
             </div>
             <nav class="footer-nav" aria-label="Rodapé">
@@ -51,7 +57,7 @@
             </nav>
         </div>
         <div class="s-wrap footer-bottom">
-            <span>© {{ now()->year }} Provador</span>
+            <span>© {{ now()->year }} {{ config('app.name') }}</span>
             @if ($legal = \App\Support\Platform::legalLine())
                 <span>{{ $legal }}</span>
             @endif

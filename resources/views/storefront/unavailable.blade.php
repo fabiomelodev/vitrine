@@ -17,7 +17,7 @@
         <h1 style="font-size: 26px; font-weight: 600">Este catálogo está temporariamente fora do ar</h1>
         <p class="muted" style="max-width: 440px; margin: 0">A {{ $store->name }} continua atendendo pelos seus canais. Volte em breve.</p>
         <a href="{{ $store->whatsappUrl() }}" class="btn" target="_blank" rel="noopener">Falar com a loja</a>
-        <span class="small muted" style="margin-top: 16px">Tem uma loja? <a href="{{ url('painel/register') }}"><strong>Crie seu catálogo com Provador</strong></a></span>
+        <span class="small muted" style="margin-top: 16px">Tem uma loja? <a href="{{ url('painel/register') }}"><strong>Crie seu catálogo com {{ config('app.name') }}</strong></a></span>
     </main>
 </body>
 </html>

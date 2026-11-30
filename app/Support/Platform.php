@@ -3,12 +3,37 @@
 namespace App\Support;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\Storage;
 
 /**
- * Dados da empresa dona do Provador (opcionais), usados no rodapé e nos termos.
+ * Identidade da plataforma: nome (APP_NAME do .env), logo enviada pelo admin
+ * e dados da empresa (opcionais), usados no site, nos painéis, nos e-mails e nos termos.
  */
 class Platform
 {
+    /**
+     * Nome oficial da plataforma, definido em APP_NAME no .env.
+     */
+    public static function name(): string
+    {
+        return (string) config('app.name');
+    }
+
+    /**
+     * Caminho da logo no disco público (null quando o admin não enviou).
+     */
+    public static function logoPath(): ?string
+    {
+        return Setting::get('platform_logo') ?: null;
+    }
+
+    public static function logoUrl(): ?string
+    {
+        $path = static::logoPath();
+
+        return $path ? Storage::disk('public')->url($path) : null;
+    }
+
     public static function companyName(): ?string
     {
         return Setting::get('company_name');

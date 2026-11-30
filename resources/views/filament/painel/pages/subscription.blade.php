@@ -106,7 +106,7 @@
 
         @if ($status === SubscriptionStatus::Courtesy)
             <x-filament::section heading="Cortesia">
-                <p style="margin: 0; font-size: .875rem">Esta loja tem acesso liberado pela equipe do Provador. Nenhuma cobrança será feita.</p>
+                <p style="margin: 0; font-size: .875rem">Esta loja tem acesso liberado pela equipe do {{ config('app.name') }}. Nenhuma cobrança será feita.</p>
             </x-filament::section>
         @elseif (! $store->hasSubscription())
             <x-filament::section heading="Assinar" description="Se ainda estiver no teste, a 1ª cobrança só acontece no fim dele: você não perde nenhum dia grátis.">

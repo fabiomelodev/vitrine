@@ -56,7 +56,7 @@ class AttentionTable extends TableWidget
                     ->icon(Heroicon::OutlinedChatBubbleOvalLeft)
                     ->color('success')
                     ->visible(fn (Store $record) => filled($record->whatsapp))
-                    ->url(fn (Store $record) => $record->whatsappUrl('Olá! Aqui é do Provador. Notamos uma pendência na assinatura da '.$record->name.'. Posso ajudar?'), shouldOpenInNewTab: true),
+                    ->url(fn (Store $record) => $record->whatsappUrl('Olá! Aqui é da equipe '.config('app.name').'. Notamos uma pendência na assinatura da '.$record->name.'. Posso ajudar?'), shouldOpenInNewTab: true),
                 Action::make('editar')
                     ->label('Abrir')
                     ->icon(Heroicon::OutlinedPencilSquare)

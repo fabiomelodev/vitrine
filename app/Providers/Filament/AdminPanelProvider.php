@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Support\Platform;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -30,7 +31,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Provador · Admin')
+            // Logo enviada em Configurações; sem logo, o Filament mostra o nome (APP_NAME).
+            ->brandName(fn (): string => Platform::name().' · Admin')
+            ->brandLogo(fn (): ?string => Platform::logoUrl())
+            ->brandLogoHeight('2.25rem')
             ->colors([
                 'primary' => Color::Stone,
             ])

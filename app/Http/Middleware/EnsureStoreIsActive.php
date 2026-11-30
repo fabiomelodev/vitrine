@@ -18,7 +18,7 @@ class EnsureStoreIsActive
         $store = Filament::getTenant();
 
         if ($store instanceof Store && ! $store->is_active && ! $request->user()?->is_super_admin) {
-            abort(403, 'Esta loja está suspensa. Entre em contato com o suporte do Provador.');
+            abort(403, 'Esta loja está suspensa. Entre em contato com o suporte da '.config('app.name').'.');
         }
 
         return $next($request);
