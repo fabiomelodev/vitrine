@@ -2,10 +2,13 @@
 
 use App\Models\Product;
 use App\Models\StorefrontEvent;
+use App\Support\ServerChecks;
 use App\Support\SubscriptionMailer;
+use App\Support\WeeklySummary;
 use App\Support\ImageThumbs;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -41,3 +44,15 @@ Artisan::command('provador:avisos-assinatura', function () {
 
 // Avisos da assinatura, todo dia às 9h (horário de Brasília).
 Schedule::command('provador:avisos-assinatura')->dailyAt('09:00')->timezone('America/Sao_Paulo');
+
+Artisan::command('lojas:resumo-semanal', function () {
+    $this->info('Resumos enviados: '.WeeklySummary::sendAll());
+})->purpose('Envia o resumo semanal por e-mail para os lojistas');
+
+// Resumo semanal, toda segunda às 8h (horário de Brasília).
+Schedule::command('lojas:resumo-semanal')->weeklyOn(1, '08:00')->timezone('America/Sao_Paulo');
+
+// Sinal de vida do agendador: a página "Status do servidor" confere se o cron está rodando.
+Schedule::call(fn () => Cache::forever(ServerChecks::HEARTBEAT_KEY, now()->toIso8601String()))
+    ->everyMinute()
+    ->name('agendador-sinal-de-vida');

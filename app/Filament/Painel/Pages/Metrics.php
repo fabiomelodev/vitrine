@@ -4,6 +4,7 @@ namespace App\Filament\Painel\Pages;
 
 use App\Filament\Painel\Resources\Orders\OrderResource;
 use App\Models\Store;
+use App\Support\CustomerMetrics;
 use App\Support\StoreMetrics;
 use App\Support\VisitMetrics;
 use BackedEnum;
@@ -33,6 +34,7 @@ class Metrics extends Page
         'vendas' => 'Vendas',
         'visitas' => 'Visitas',
         'produtos' => 'Produtos e procura',
+        'clientes' => 'Clientes',
     ];
 
     #[Url(as: 'periodo')]
@@ -81,6 +83,7 @@ class Metrics extends Page
         return $data + match ($this->tab) {
             'visitas' => $this->visitData($store, $visits, $metrics, $from, $to, $prevFrom, $prevTo),
             'produtos' => $this->productData($visits, $from, $to),
+            'clientes' => $this->customerData($store, $from, $to, $prevFrom, $prevTo),
             default => $this->salesData($store, $metrics, $from, $to, $prevFrom, $prevTo),
         };
     }
@@ -142,6 +145,21 @@ class Metrics extends Page
             'topSearches' => $visits->searches($from, $to),
             'soldOut' => $visits->soldOutDemand($from, $to),
             'suggestionAdds' => $visits->suggestionAdds($from, $to),
+        ];
+    }
+
+    protected function customerData(Store $store, $from, $to, $prevFrom, $prevTo): array
+    {
+        $customers = new CustomerMetrics($store);
+        $current = $customers->summary($from, $to);
+        $previous = $customers->summary($prevFrom, $prevTo);
+
+        return [
+            'customers' => $current,
+            'customersChange' => StoreMetrics::change($current['customers'], $previous['customers']),
+            'topCustomers' => $customers->topCustomers($from, $to),
+            'lapsed' => $customers->lapsed(),
+            'lapsedDays' => CustomerMetrics::LAPSED_AFTER_DAYS,
         ];
     }
 }

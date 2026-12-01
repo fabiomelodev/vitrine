@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
     'name', 'slug', 'whatsapp', 'email', 'instagram', 'description', 'logo_path',
     'address', 'city', 'state', 'opening_hours',
     'delivery_info', 'payment_info', 'exchange_policy',
-    'order_prefix', 'order_message_template', 'notify_new_orders', 'is_active',
+    'order_prefix', 'order_message_template', 'notify_new_orders', 'weekly_summary', 'is_active',
     'plan_id', 'subscription_status', 'trial_ends_at', 'access_until', 'past_due_since',
     'billing_name', 'billing_document', 'billing_email', 'billing_phone',
 ])]
@@ -36,6 +36,8 @@ class Store extends Model
         return [
             'is_active' => 'boolean',
             'notify_new_orders' => 'boolean',
+            'weekly_summary' => 'boolean',
+            'weekly_summary_sent_at' => 'datetime',
             'subscription_status' => SubscriptionStatus::class,
             'trial_ends_at' => 'datetime',
             'access_until' => 'datetime',

@@ -90,6 +90,9 @@ class EditStoreProfile extends EditTenantProfile
                                 Toggle::make('notify_new_orders')
                                     ->label('Receber aviso de pedido novo por e-mail')
                                     ->helperText('Vai para o e-mail da aba "Contato e atendimento". Se estiver vazio, para o e-mail de quem é dono(a) da loja. O aviso no sininho do painel chega sempre.'),
+                                Toggle::make('weekly_summary')
+                                    ->label('Receber resumo semanal por e-mail')
+                                    ->helperText('Toda segunda de manhã: visitas, pedidos e vendas da semana, o produto mais pedido e as clientes para chamar de volta. Vai para o mesmo e-mail do aviso de pedido.'),
                                 TextInput::make('order_prefix')
                                     ->label('Prefixo do código do pedido')
                                     ->helperText('Aparece no código enviado pelo cliente, ex.: AL-1042.')

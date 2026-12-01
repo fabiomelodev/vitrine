@@ -89,7 +89,7 @@
             </div>
         @endif
 
-        @if ($tab !== 'vendas' && (! $trackingSince || $trackingSince->greaterThan($from)))
+        @if (in_array($tab, ['visitas', 'produtos'], true) && (! $trackingSince || $trackingSince->greaterThan($from)))
             <div class="pv-info">
                 @if ($trackingSince)
                     As visitas são contadas desde {{ $trackingSince->format('d/m/Y') }}. Períodos anteriores a essa data aparecem incompletos.
@@ -454,6 +454,100 @@
                 <span class="pv-card-value">{{ $int($suggestionAdds) }}</span>
                 <span class="pv-card-hint">Sugestões que aparecem na sacola do cliente.</span>
             </div>
+        @endif
+
+        {{-- ===================== CLIENTES ===================== --}}
+        @if ($tab === 'clientes')
+            <div class="pv-grid">
+                <div class="pv-card">
+                    <span class="pv-card-label">Clientes que fizeram pedido</span>
+                    <span class="pv-card-value">{{ $int($customers['customers']) }}</span>
+                    <span class="pv-card-hint">
+                        @if ($customersChange !== null)
+                            <span class="{{ $customersChange >= 0 ? 'pv-up' : 'pv-down' }}">{{ $customersChange >= 0 ? '↑' : '↓' }} {{ abs($customersChange) }}%</span> vs período anterior
+                        @else
+                            Contadas pelo WhatsApp do pedido
+                        @endif
+                    </span>
+                </div>
+                <div class="pv-card">
+                    <span class="pv-card-label">Clientes novas</span>
+                    <span class="pv-card-value">{{ $int($customers['new']) }}</span>
+                    <span class="pv-card-hint">Primeiro pedido na loja</span>
+                </div>
+                <div class="pv-card">
+                    <span class="pv-card-label">Clientes que voltaram</span>
+                    <span class="pv-card-value">{{ $int($customers['returning']) }}</span>
+                    <span class="pv-card-hint">Já tinham feito pedido antes</span>
+                </div>
+                <div class="pv-card">
+                    <span class="pv-card-label">Taxa de recompra</span>
+                    <span class="pv-card-value">{{ $customers['repeat_rate'] !== null ? $dec($customers['repeat_rate']).'%' : '—' }}</span>
+                    <span class="pv-card-hint">De todas as suas clientes, quantas fizeram 2 pedidos ou mais</span>
+                </div>
+            </div>
+
+            <x-filament::section heading="Quem mais compra" description="Clientes com maior valor vendido no período. Vale um mimo, um cupom ou ver as novidades primeiro.">
+                @if (count($topCustomers))
+                    <div class="pv-table-wrap">
+                        <table class="pv-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col" class="r">Pedidos</th>
+                                    <th scope="col" class="r">Vendidos</th>
+                                    <th scope="col" class="r">Valor vendido</th>
+                                    <th scope="col">Último pedido</th>
+                                    <th scope="col"><span class="sr-only">WhatsApp</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($topCustomers as $c)
+                                    <tr>
+                                        <td>
+                                            <strong style="font-weight: 600">{{ $c['name'] }}</strong>
+                                            <span class="pv-muted" style="display: block; font-size: .8125rem">{{ $c['phone'] }}</span>
+                                        </td>
+                                        <td class="r">{{ $c['orders'] }}</td>
+                                        <td class="r">{{ $c['sold'] }}</td>
+                                        <td class="r">{{ Format::money($c['sold_total']) }}</td>
+                                        <td style="white-space: nowrap">{{ $c['last_order']->format('d/m/Y') }}</td>
+                                        <td class="r">
+                                            <x-filament::button size="sm" color="gray" outlined tag="a" :href="$c['whatsapp_url']" target="_blank" rel="noopener">WhatsApp</x-filament::button>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="pv-empty">Nenhum pedido no período.</div>
+                @endif
+            </x-filament::section>
+
+            <x-filament::section heading="Clientes sumidas" description="Já compraram (pedido marcado como Vendido), mas não fazem pedido há mais de {{ $lapsedDays }} dias. O botão abre o WhatsApp com uma mensagem pronta e o link da sua vitrine; você pode editar antes de enviar.">
+                @if ($lapsed['count'] > 0)
+                    <p style="margin: 0 0 .75rem; font-size: .875rem">
+                        <strong>{{ $lapsed['count'] }} {{ $lapsed['count'] === 1 ? 'cliente sumida' : 'clientes sumidas' }}</strong>{{ $lapsed['count'] > count($lapsed['items']) ? ' (mostrando as que mais compraram)' : '' }}.
+                        <span class="pv-muted">Esta lista não depende do período escolhido.</span>
+                    </p>
+                    <ul class="pv-list">
+                        @foreach ($lapsed['items'] as $c)
+                            <li>
+                                <span class="pv-item">
+                                    <strong>{{ $c['name'] }}</strong>
+                                    <span>{{ $c['sold'] }} {{ $c['sold'] === 1 ? 'compra' : 'compras' }} · {{ Format::money($c['sold_total']) }} · último pedido há {{ $c['days'] }} dias</span>
+                                </span>
+                                <span class="pv-num">
+                                    <x-filament::button size="sm" color="success" tag="a" :href="$c['whatsapp_url']" target="_blank" rel="noopener">Chamar no WhatsApp</x-filament::button>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <div class="pv-empty">Nenhuma cliente sumida. Quem comprou com você fez pedido nos últimos {{ $lapsedDays }} dias.</div>
+                @endif
+            </x-filament::section>
         @endif
     </div>
 </x-filament-panels::page>
