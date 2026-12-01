@@ -9,6 +9,7 @@ use App\Actions\Billing\SyncSubscriptionPayments;
 use App\Models\Store;
 use App\Services\Asaas\AsaasException;
 use App\Support\Document;
+use App\Support\StoreTeam;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
@@ -56,6 +57,12 @@ class Subscription extends Page
     public string $card_postal_code = '';
 
     public string $card_address_number = '';
+
+    /** Só o(a) dono(a) da loja vê e mexe na assinatura. */
+    public static function canAccess(): bool
+    {
+        return StoreTeam::currentIsOwner();
+    }
 
     public function mount(): void
     {

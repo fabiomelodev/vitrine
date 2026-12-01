@@ -3,6 +3,8 @@
 namespace App\Filament\Painel\Pages\Tenancy;
 
 use App\Filament\Shared\StoreFields;
+use App\Models\Store;
+use App\Support\StoreTeam;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
@@ -13,6 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * "Configurações da loja": dados que aparecem na vitrine e na página Sobre.
@@ -22,6 +25,12 @@ class EditStoreProfile extends EditTenantProfile
     public static function getLabel(): string
     {
         return 'Configurações da loja';
+    }
+
+    /** Só o(a) dono(a) altera os dados da loja. */
+    public static function canView(Model $tenant): bool
+    {
+        return $tenant instanceof Store && StoreTeam::isOwner(auth()->user(), $tenant);
     }
 
     public function form(Schema $schema): Schema

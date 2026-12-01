@@ -3,15 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
+use App\Models\Testimonial;
+use App\Support\Platform;
 
 /**
- * Site institucional do Provador: página inicial, termos e privacidade.
+ * Site institucional: página inicial, termos e privacidade.
  */
 class SiteController extends Controller
 {
     public function home()
     {
-        return view('site.home', ['plan' => Plan::default()]);
+        return view('site.home', [
+            'plan' => Plan::default(),
+            'demoUrl' => Platform::demoStoreUrl(),
+            'testimonials' => Testimonial::query()->forHome()->get(),
+        ]);
     }
 
     public function terms()

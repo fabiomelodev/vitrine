@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Models\Setting;
+use App\Models\Store;
 use App\Support\Document;
 use App\Support\Platform;
 use BackedEnum;
@@ -47,6 +48,9 @@ class PlatformSettings extends Page
 
     public string $legal_updated_at = '';
 
+    /** Slug da loja mostrada como vitrine de exemplo na página inicial. */
+    public string $demo_store = '';
+
     /** Logo escolhida no formulário, antes de salvar. */
     public ?TemporaryUploadedFile $logo = null;
 
@@ -59,6 +63,32 @@ class PlatformSettings extends Page
         $this->dpo_name = (string) Setting::get('dpo_name', '');
         $this->dpo_email = (string) Setting::get('dpo_email', '');
         $this->legal_updated_at = (string) Setting::get('legal_updated_at', '');
+        $this->demo_store = (string) Setting::get('demo_store', '');
+    }
+
+    /**
+     * Vitrine de exemplo: link "Ver uma loja de exemplo" na página inicial.
+     */
+    public function saveDemo(): void
+    {
+        if ($this->demo_store !== '' && ! Store::query()->where('slug', $this->demo_store)->exists()) {
+            throw ValidationException::withMessages(['demo_store' => 'Loja não encontrada.']);
+        }
+
+        Setting::set('demo_store', $this->demo_store ?: null);
+
+        $store = Platform::demoStore();
+
+        if ($this->demo_store !== '' && ! $store) {
+            Notification::make()->title('Salvo, mas o link não vai aparecer')->body('Essa vitrine está fora do ar ou desativada. Escolha uma loja ativa.')->warning()->send();
+
+            return;
+        }
+
+        Notification::make()
+            ->title($store ? 'Vitrine de exemplo salva' : 'Vitrine de exemplo removida')
+            ->body($store ? 'O link já aparece na página inicial.' : 'A página inicial deixa de mostrar o link.')
+            ->success()->send();
     }
 
     /**
@@ -150,6 +180,8 @@ class PlatformSettings extends Page
             'logoUrl' => Platform::logoUrl(),
             'platformName' => Platform::name(),
             'legalComplete' => Platform::legalComplete(),
+            'storeOptions' => Store::query()->orderBy('name')->pluck('name', 'slug')->all(),
+            'demoUrl' => Platform::demoStoreUrl(),
         ];
     }
 }

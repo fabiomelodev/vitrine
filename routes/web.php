@@ -3,6 +3,7 @@
 use App\Http\Controllers\AsaasWebhookController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StorefrontController;
+use App\Http\Controllers\TeamInvitationController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use App\Models\Store;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [SiteController::class, 'home'])->name('site.home');
 Route::get('/termos', [SiteController::class, 'terms'])->name('site.terms');
 Route::get('/privacidade', [SiteController::class, 'privacy'])->name('site.privacy');
+
+// Convite para a equipe de uma loja (link enviado por e-mail).
+Route::get('/convite/{token}', [TeamInvitationController::class, 'show'])->name('team.invite');
+Route::post('/convite/{token}', [TeamInvitationController::class, 'accept'])
+    ->middleware('throttle:10,1')
+    ->name('team.accept');
 
 // Avisos de pagamento do Asaas (sem proteção CSRF; autenticado pelo token do webhook).
 Route::post('/webhooks/asaas', AsaasWebhookController::class)

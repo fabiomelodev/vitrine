@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Setting;
+use App\Models\Store;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
@@ -35,6 +36,32 @@ class Platform
         $path = static::logoPath();
 
         return $path ? Storage::disk('public')->url($path) : null;
+    }
+
+    /**
+     * Loja usada como "vitrine de exemplo" na página inicial (escolhida em Configurações).
+     * Só vale se a vitrine estiver no ar.
+     */
+    public static function demoStore(): ?Store
+    {
+        $slug = Setting::get('demo_store');
+
+        if (! $slug) {
+            return null;
+        }
+
+        try {
+            $store = Store::query()->where('slug', $slug)->where('is_active', true)->first();
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $store && $store->hasActiveAccess() ? $store : null;
+    }
+
+    public static function demoStoreUrl(): ?string
+    {
+        return static::demoStore()?->publicUrl();
     }
 
     /*

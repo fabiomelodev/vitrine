@@ -32,6 +32,30 @@
             </x-filament::section>
         </form>
 
+        <form wire:submit="saveDemo">
+            <x-filament::section heading="Vitrine de exemplo" description="Uma loja real para quem visita o site ver como a vitrine funciona. Aparece como &quot;Ver uma loja de exemplo&quot; na página inicial. Escolha uma loja com fotos bonitas e vários produtos.">
+                <div style="display: flex; flex-direction: column; gap: 1rem">
+                    <label style="display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500">Loja
+                        <x-filament::input.wrapper :valid="! $errors->has('demo_store')">
+                            <x-filament::input.select wire:model="demo_store">
+                                <option value="">Nenhuma (não mostrar o link)</option>
+                                @foreach ($storeOptions as $slug => $name)
+                                    <option value="{{ $slug }}">{{ $name }} ({{ $slug }})</option>
+                                @endforeach
+                            </x-filament::input.select>
+                        </x-filament::input.wrapper>
+                        @error('demo_store')<span style="color: rgb(220 38 38); font-size: .8rem">{{ $message }}</span>@enderror
+                        @if ($demoUrl)
+                            <span style="font-weight: 400; font-size: .8rem; opacity: .75">No ar: <a href="{{ $demoUrl }}" target="_blank" rel="noopener" style="text-decoration: underline">{{ $demoUrl }}</a></span>
+                        @endif
+                    </label>
+                    <div>
+                        <x-filament::button type="submit">Salvar</x-filament::button>
+                    </div>
+                </div>
+            </x-filament::section>
+        </form>
+
         <form wire:submit="save">
             <x-filament::section heading="Dados da empresa" description="Opcionais. Quando preenchidos, aparecem no rodapé do site e nos Termos de uso e na Política de privacidade.">
                 <div style="display: flex; flex-direction: column; gap: 1rem">

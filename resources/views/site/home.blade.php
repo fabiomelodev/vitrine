@@ -21,6 +21,7 @@
     $check = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
     $wa = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1z"/></svg>';
     $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    $eye = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
     $imgIcon = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>';
 @endphp
 <x-site.layout>
@@ -41,6 +42,9 @@
                     <li>{!! $check !!} Sem taxa por venda</li>
                     <li>{!! $check !!} Sem fidelidade</li>
                 </ul>
+                @if ($demoUrl)
+                    <a href="{{ $demoUrl }}" target="_blank" rel="noopener" class="s-demo-link">{!! $eye !!} Ver uma loja de exemplo {!! $arrow !!}</a>
+                @endif
             </div>
 
             <div class="s-col">
@@ -165,6 +169,9 @@
                         </button>
                     @endforeach
                     <a href="{{ url('painel/register') }}" class="btn btn-lg s-btn-cream s-demo-cta">Criar minha loja agora {!! $arrow !!}</a>
+                    @if ($demoUrl)
+                        <a href="{{ $demoUrl }}" target="_blank" rel="noopener" class="s-demo-link on-dark">{!! $eye !!} Abrir uma vitrine de verdade</a>
+                    @endif
                 </div>
 
                 <div class="s-col">
@@ -319,6 +326,45 @@
             </figure>
         </div>
     </section>
+
+    {{-- Depoimentos (cadastrados no admin) --}}
+    @if ($testimonials->isNotEmpty())
+        <section class="s-section" id="depoimentos">
+            <div class="s-wrap">
+                <div class="s-head">
+                    <span class="eyebrow">Depoimentos</span>
+                    <h2 class="s-title">Quem usa, <span class="serif">conta</span></h2>
+                </div>
+                <div class="s-quotes">
+                    @foreach ($testimonials as $t)
+                        <figure class="s-quote">
+                            <svg class="s-quote-mark" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6C6.5 7 4.5 9.6 4.5 13v5h6v-6H7.5c0-2.1 1.1-3.6 3-4.3L9.5 6zm10 0c-3 1-5 3.6-5 7v5h6v-6h-3c0-2.1 1.1-3.6 3-4.3L19.5 6z"/></svg>
+                            <blockquote>{{ $t->text }}</blockquote>
+                            <figcaption>
+                                @if ($t->photoUrl())
+                                    <img src="{{ $t->photoUrl() }}" alt="" width="44" height="44" loading="lazy">
+                                @else
+                                    <span class="s-quote-initials" aria-hidden="true">{{ $t->initials() }}</span>
+                                @endif
+                                <span>
+                                    <strong>{{ $t->name }}</strong>
+                                    @if ($t->subtitle())
+                                        <small>
+                                            @if ($t->store_url && $t->store_name)
+                                                <a href="{{ $t->store_url }}" target="_blank" rel="noopener">{{ $t->store_name }}</a>{{ $t->city ? ' · '.$t->city : '' }}
+                                            @else
+                                                {{ $t->subtitle() }}
+                                            @endif
+                                        </small>
+                                    @endif
+                                </span>
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     {{-- Preço --}}
     @if ($plan)

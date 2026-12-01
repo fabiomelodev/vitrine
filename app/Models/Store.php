@@ -28,7 +28,7 @@ class Store extends Model
         'admin', 'painel', 'login', 'logout', 'register', 'cadastro', 'api', 'storage',
         'livewire', 'filament', 'up', 'sobre', 'planos', 'precos', 'ajuda', 'contato',
         'termos', 'privacidade', 'blog', 'www', 'app', 'assets', 'build', 'vendor',
-        'webhooks', 'assinatura', 'suporte',
+        'webhooks', 'assinatura', 'suporte', 'convite', 'equipe',
     ];
 
     protected function casts(): array

@@ -3,13 +3,15 @@
 namespace App\Http\Middleware;
 
 use App\Models\Store;
+use App\Support\StoreTeam;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Teste vencido ou assinatura sem pagamento: o lojista só acessa a página "Assinatura".
+ * Teste vencido ou assinatura sem pagamento: o(a) dono(a) só acessa a página "Assinatura";
+ * a equipe vê um aviso para falar com o(a) dono(a).
  */
 class EnsureStoreHasSubscription
 {
@@ -22,6 +24,15 @@ class EnsureStoreHasSubscription
         }
 
         $routeName = (string) $request->route()?->getName();
+
+        // A equipe não acessa a assinatura: mostra o aviso em vez de redirecionar.
+        if (! StoreTeam::isOwner($request->user(), $store)) {
+            if (str_contains($routeName, '.auth.')) {
+                return $next($request);
+            }
+
+            abort(403, 'A vitrine da '.$store->name.' está com a assinatura pendente. Avise o(a) dono(a) da loja para regularizar.');
+        }
 
         if (str_contains($routeName, 'assinatura') || str_contains($routeName, 'tenant.profile') || str_contains($routeName, '.auth.')) {
             return $next($request);
