@@ -83,6 +83,42 @@ class AsaasClient
         return $this->check($this->http()->get("/subscriptions/{$subscriptionId}/payments"))['data'] ?? [];
     }
 
+    public function createPayment(array $data): array
+    {
+        return $this->check($this->http()->post('/payments', $data));
+    }
+
+    /**
+     * Uma cobrança. Retorna null quando o Asaas não a encontra (ex.: removida).
+     */
+    public function getPayment(string $paymentId): ?array
+    {
+        $response = $this->http()->get("/payments/{$paymentId}");
+
+        return $response->status() === 404 ? null : $this->check($response);
+    }
+
+    public function deleteCustomer(string $customerId): array
+    {
+        return $this->check($this->http()->delete("/customers/{$customerId}"));
+    }
+
+    /**
+     * Webhooks configurados na conta (API de múltiplos webhooks).
+     */
+    public function webhooks(): array
+    {
+        return $this->check($this->http()->get('/webhooks'))['data'] ?? [];
+    }
+
+    /**
+     * Para o diagnóstico do sandbox: informa se a conta conectada é de testes.
+     */
+    public function isSandbox(): bool
+    {
+        return str_contains((string) config('services.asaas.url'), 'sandbox');
+    }
+
     public function cancelSubscription(string $subscriptionId): array
     {
         return $this->check($this->http()->delete("/subscriptions/{$subscriptionId}"));

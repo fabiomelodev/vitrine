@@ -37,6 +37,16 @@ class PlatformSettings extends Page
 
     public string $company_document = '';
 
+    public string $support_email = '';
+
+    public string $hosting_provider = '';
+
+    public string $dpo_name = '';
+
+    public string $dpo_email = '';
+
+    public string $legal_updated_at = '';
+
     /** Logo escolhida no formulário, antes de salvar. */
     public ?TemporaryUploadedFile $logo = null;
 
@@ -44,6 +54,35 @@ class PlatformSettings extends Page
     {
         $this->company_name = (string) Setting::get('company_name', '');
         $this->company_document = (string) Setting::get('company_document', '');
+        $this->support_email = (string) Setting::get('support_email', '');
+        $this->hosting_provider = (string) Setting::get('hosting_provider', '');
+        $this->dpo_name = (string) Setting::get('dpo_name', '');
+        $this->dpo_email = (string) Setting::get('dpo_email', '');
+        $this->legal_updated_at = (string) Setting::get('legal_updated_at', '');
+    }
+
+    /**
+     * Dados usados nos Termos de uso e na Política de privacidade.
+     */
+    public function saveLegal(): void
+    {
+        $this->validate([
+            'support_email' => ['nullable', 'email', 'max:150'],
+            'hosting_provider' => ['nullable', 'string', 'max:150'],
+            'dpo_name' => ['nullable', 'string', 'max:150'],
+            'dpo_email' => ['nullable', 'email', 'max:150'],
+            'legal_updated_at' => ['nullable', 'date_format:Y-m-d'],
+        ], [
+            'support_email.email' => 'E-mail inválido.',
+            'dpo_email.email' => 'E-mail inválido.',
+            'legal_updated_at.date_format' => 'Data inválida.',
+        ]);
+
+        foreach (['support_email', 'hosting_provider', 'dpo_name', 'dpo_email', 'legal_updated_at'] as $key) {
+            Setting::set($key, trim($this->{$key}) ?: null);
+        }
+
+        Notification::make()->title('Dados dos termos salvos')->body('Já aparecem nos Termos de uso e na Política de privacidade.')->success()->send();
     }
 
     public function save(): void
@@ -110,6 +149,7 @@ class PlatformSettings extends Page
         return [
             'logoUrl' => Platform::logoUrl(),
             'platformName' => Platform::name(),
+            'legalComplete' => Platform::legalComplete(),
         ];
     }
 }

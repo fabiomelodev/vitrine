@@ -55,5 +55,64 @@
                 </div>
             </x-filament::section>
         </form>
+
+        <form wire:submit="saveLegal">
+            <x-filament::section heading="Termos e privacidade" description="Aparecem nos Termos de uso e na Política de privacidade. Os campos vazios são trocados por um texto neutro, sem colchetes.">
+                @php
+                    $field = 'display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500';
+                    $hint = 'font-weight: 400; font-size: .8rem; opacity: .75';
+                    $error = 'color: rgb(220 38 38); font-size: .8rem';
+                @endphp
+                <div style="display: flex; flex-direction: column; gap: 1rem">
+                    @unless ($legalComplete)
+                        <div style="padding: .75rem 1rem; border-radius: .75rem; background: #F6EAD7; color: #5C3A10; font-size: .875rem">
+                            Enquanto o e-mail de suporte, o encarregado e a data de atualização não forem preenchidos, os Termos e a Privacidade mostram o aviso "Modelo inicial".
+                        </div>
+                    @endunless
+
+                    <label style="{{ $field }}">E-mail de suporte
+                        <x-filament::input.wrapper :valid="! $errors->has('support_email')">
+                            <x-filament::input type="email" wire:model="support_email" placeholder="suporte@exibomais.com.br" />
+                        </x-filament::input.wrapper>
+                        <span style="{{ $hint }}">Contato dos Termos e canal para pedidos sobre dados pessoais.</span>
+                        @error('support_email')<span style="{{ $error }}">{{ $message }}</span>@enderror
+                    </label>
+
+                    <label style="{{ $field }}">Provedor de hospedagem
+                        <x-filament::input.wrapper :valid="! $errors->has('hosting_provider')">
+                            <x-filament::input type="text" wire:model="hosting_provider" placeholder="Ex.: Hostinger, Locaweb, KingHost" />
+                        </x-filament::input.wrapper>
+                        <span style="{{ $hint }}">Empresa onde ficam os servidores do site.</span>
+                        @error('hosting_provider')<span style="{{ $error }}">{{ $message }}</span>@enderror
+                    </label>
+
+                    <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+                        <label style="{{ $field }}">Encarregado de dados (DPO)
+                            <x-filament::input.wrapper :valid="! $errors->has('dpo_name')">
+                                <x-filament::input type="text" wire:model="dpo_name" placeholder="Nome da pessoa responsável" />
+                            </x-filament::input.wrapper>
+                            @error('dpo_name')<span style="{{ $error }}">{{ $message }}</span>@enderror
+                        </label>
+                        <label style="{{ $field }}">E-mail do encarregado
+                            <x-filament::input.wrapper :valid="! $errors->has('dpo_email')">
+                                <x-filament::input type="email" wire:model="dpo_email" placeholder="Vazio = usa o de suporte" />
+                            </x-filament::input.wrapper>
+                            @error('dpo_email')<span style="{{ $error }}">{{ $message }}</span>@enderror
+                        </label>
+                    </div>
+
+                    <label style="{{ $field }}; max-width: 220px">Data da última atualização
+                        <x-filament::input.wrapper :valid="! $errors->has('legal_updated_at')">
+                            <x-filament::input type="date" wire:model="legal_updated_at" />
+                        </x-filament::input.wrapper>
+                        @error('legal_updated_at')<span style="{{ $error }}">{{ $message }}</span>@enderror
+                    </label>
+
+                    <div>
+                        <x-filament::button type="submit">Salvar</x-filament::button>
+                    </div>
+                </div>
+            </x-filament::section>
+        </form>
     </div>
 </x-filament-panels::page>

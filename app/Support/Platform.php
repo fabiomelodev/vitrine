@@ -3,7 +3,10 @@
 namespace App\Support;
 
 use App\Models\Setting;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
+use Throwable;
 
 /**
  * Identidade da plataforma: nome (APP_NAME do .env), logo enviada pelo admin
@@ -32,6 +35,79 @@ class Platform
         $path = static::logoPath();
 
         return $path ? Storage::disk('public')->url($path) : null;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Termos e privacidade (preenchidos em Configurações, todos opcionais)
+    |--------------------------------------------------------------------------
+    */
+
+    public static function supportEmail(): ?string
+    {
+        return Setting::get('support_email');
+    }
+
+    public static function hostingProvider(): ?string
+    {
+        return Setting::get('hosting_provider');
+    }
+
+    /**
+     * Encarregado de dados (DPO). Sem nome, usa a razão social ou "Equipe <nome>".
+     */
+    public static function dpoName(): string
+    {
+        return Setting::get('dpo_name') ?? static::companyName() ?? 'Equipe '.static::name();
+    }
+
+    /**
+     * E-mail do encarregado. Sem e-mail próprio, usa o de suporte.
+     */
+    public static function dpoEmail(): ?string
+    {
+        return Setting::get('dpo_email') ?? static::supportEmail();
+    }
+
+    public static function legalUpdatedAt(): ?Carbon
+    {
+        $value = Setting::get('legal_updated_at');
+
+        try {
+            return $value ? Carbon::parse($value) : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Termos e privacidade com os dados principais preenchidos (some o aviso de "modelo").
+     */
+    public static function legalComplete(): bool
+    {
+        return filled(static::supportEmail()) && filled(Setting::get('dpo_name')) && static::legalUpdatedAt() !== null;
+    }
+
+    /**
+     * "pelo e-mail <a>suporte@...</a>" ou, sem e-mail cadastrado, "pelos nossos canais de atendimento".
+     */
+    public static function contactPhrase(): HtmlString
+    {
+        return static::emailPhrase(static::supportEmail());
+    }
+
+    public static function dpoContactPhrase(): HtmlString
+    {
+        return static::emailPhrase(static::dpoEmail());
+    }
+
+    protected static function emailPhrase(?string $email): HtmlString
+    {
+        if (! $email) {
+            return new HtmlString('pelos nossos canais de atendimento');
+        }
+
+        return new HtmlString('pelo e-mail <a href="mailto:'.e($email).'">'.e($email).'</a>');
     }
 
     public static function companyName(): ?string
