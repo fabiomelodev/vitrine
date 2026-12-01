@@ -157,6 +157,8 @@ class SetupCardBilling
         $store->forceFill([
             'card_brand' => $response['creditCard']['creditCardBrand'] ?? static::detectBrand($digits),
             'card_last_digits' => $response['creditCard']['creditCardNumber'] ?? substr($digits, -4),
+            // Cartão novo: some o aviso de recusa do anterior.
+            'card_refused_at' => null,
         ])->save();
     }
 

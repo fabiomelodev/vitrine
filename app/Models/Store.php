@@ -39,6 +39,7 @@ class Store extends Model
             'subscription_status' => SubscriptionStatus::class,
             'trial_ends_at' => 'datetime',
             'access_until' => 'datetime',
+            'card_refused_at' => 'datetime',
             'past_due_since' => 'datetime',
             'order_sequence' => 'integer',
         ];

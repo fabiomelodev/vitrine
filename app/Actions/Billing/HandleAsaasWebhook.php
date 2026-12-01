@@ -5,6 +5,9 @@ namespace App\Actions\Billing;
 use App\Enums\SubscriptionStatus;
 use App\Models\Store;
 use App\Notifications\SubscriptionNotice;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification as FilamentNotification;
+use Throwable;
 use App\Support\SubscriptionMailer;
 use Illuminate\Support\Carbon;
 
@@ -15,6 +18,12 @@ use Illuminate\Support\Carbon;
 class HandleAsaasWebhook
 {
     public const PAID = ['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'];
+
+    /** Cobrança no cartão que não passou: recusa na captura ou reprovação na análise de risco. */
+    public const CARD_REFUSED = [
+        'PAYMENT_CREDIT_CARD_CAPTURE_REFUSED',
+        'PAYMENT_REPROVED_BY_RISK_ANALYSIS',
+    ];
 
     /** Pagamento que deixou de valer: estorno, contestação no cartão ou recebimento em dinheiro desfeito. */
     public const REVERSED = [
@@ -75,6 +84,7 @@ class HandleAsaasWebhook
             $store->forceFill([
                 'subscription_status' => SubscriptionStatus::Active,
                 'past_due_since' => null,
+                'card_refused_at' => null,
                 'access_until' => $store->access_until && $store->access_until->gt($paidThrough) ? $store->access_until : $paidThrough,
             ])->save();
 
@@ -84,6 +94,12 @@ class HandleAsaasWebhook
                 'paid_until' => $store->access_until,
                 'reactivated' => $wasBlocked,
             ]);
+
+            return;
+        }
+
+        if (in_array($event, self::CARD_REFUSED, true)) {
+            $this->handleCardRefused($store, $payment);
 
             return;
         }
@@ -101,6 +117,45 @@ class HandleAsaasWebhook
             ])->save();
 
             SubscriptionMailer::overdue($store);
+        }
+    }
+
+    /**
+     * Cartão recusado: a cobrança continua em aberto (o status da loja não muda agora),
+     * mas o lojista é avisado na hora para trocar o cartão antes do vencimento virar bloqueio.
+     */
+    protected function handleCardRefused(Store $store, array $payment): void
+    {
+        $alreadyWarned = $store->card_refused_at !== null;
+        $store->forceFill(['card_refused_at' => now()])->save();
+
+        SubscriptionMailer::send($store, SubscriptionNotice::CARD_REFUSED, 'recusa:'.$payment['id'], [
+            'value' => (float) ($payment['value'] ?? 0),
+            'card' => SetupCardBilling::brandLabel($store->card_brand).($store->card_last_digits ? ' •••• '.$store->card_last_digits : ''),
+        ]);
+
+        // Sininho só no primeiro aviso (o Asaas pode tentar e recusar de novo).
+        if ($alreadyWarned) {
+            return;
+        }
+
+        $url = url('painel/'.$store->slug.'/assinatura');
+
+        try {
+            $notification = FilamentNotification::make()
+                ->title('Cartão recusado')
+                ->body('A mensalidade não foi aprovada no cartão. Troque o cartão para sua vitrine não sair do ar.')
+                ->icon('heroicon-o-credit-card')
+                ->danger()
+                ->actions([Action::make('trocar')->label('Trocar cartão')->url($url)])
+                ->toDatabase();
+
+            // notifyNow: sem fila (a hospedagem não roda worker).
+            foreach ($store->users()->get() as $user) {
+                $user->notifyNow($notification);
+            }
+        } catch (Throwable $e) {
+            report($e);
         }
     }
 

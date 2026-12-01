@@ -69,7 +69,13 @@
 
         @if ($store->hasSubscription())
             <x-filament::section heading="Forma de pagamento">
-                <div x-data="{ open: false }" x-on:card-saved.window="open = false" style="display: flex; flex-direction: column; gap: 1rem">
+                <div x-data="{ open: @js((bool) $store->card_refused_at) }" x-on:card-saved.window="open = false" style="display: flex; flex-direction: column; gap: 1rem">
+                    @if ($store->card_refused_at)
+                        <div role="alert" style="padding: .75rem 1rem; border-radius: .75rem; background: #FBF1EF; color: #8A2F22; font-size: .875rem">
+                            <strong>O último pagamento neste cartão foi recusado</strong> em {{ $store->card_refused_at->format('d/m/Y') }}.
+                            Cadastre outro cartão abaixo ou pague a cobrança em aberto pelo link em "Cobranças".
+                        </div>
+                    @endif
                     @if ($store->billing_method === \App\Actions\Billing\SetupCardBilling::METHOD_CARD)
                         <div style="display: flex; gap: .75rem; align-items: center; flex-wrap: wrap">
                             <x-filament::icon icon="heroicon-o-credit-card" style="width: 1.5rem; height: 1.5rem" />

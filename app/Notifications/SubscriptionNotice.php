@@ -26,6 +26,8 @@ class SubscriptionNotice extends Notification
 
     public const CANCELED = 'canceled';
 
+    public const CARD_REFUSED = 'card_refused';
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -93,6 +95,15 @@ class SubscriptionNotice extends Notification
                 ->line('Recebemos o pagamento de **'.Format::money($this->data['value'] ?? 0)."** da assinatura da **{$store->name}**.")
                 ->line("Sua assinatura está paga até **{$paidUntil}**.")
                 ->action('Abrir o painel', url('painel/'.$store->slug)),
+
+            self::CARD_REFUSED => $mail
+                ->error()
+                ->subject("Cartão recusado — {$store->name}")
+                ->greeting('O pagamento no cartão foi recusado')
+                ->line('A mensalidade de **'.Format::money($this->data['value'] ?? 0)."** da **{$store->name}** não foi aprovada no cartão **".($this->data['card'] ?? 'cadastrado').'**.')
+                ->line('Isso costuma acontecer por limite, cartão vencido ou bloqueio do banco. Sua vitrine continua no ar por enquanto, mas sai do ar se a mensalidade não for paga.')
+                ->action('Trocar cartão', $url)
+                ->line('Se preferir, você também pode pagar a cobrança por Pix ou boleto pelo link em "Cobranças", na página Assinatura.'),
 
             self::CANCELED => $mail
                 ->subject("Assinatura cancelada — {$store->name}")

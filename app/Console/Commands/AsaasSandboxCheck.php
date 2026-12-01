@@ -29,7 +29,7 @@ class AsaasSandboxCheck extends Command
     public const DECLINED_CARD = '5184019740373151';
 
     /** Eventos sem os quais a assinatura não funciona direito. */
-    public const OPTIONAL_EVENTS = ['SUBSCRIPTION_INACTIVATED', 'PAYMENT_RECEIVED_IN_CASH_UNDONE', 'PAYMENT_AWAITING_CHARGEBACK_REVERSAL'];
+    public const OPTIONAL_EVENTS = ['SUBSCRIPTION_INACTIVATED', 'PAYMENT_RECEIVED_IN_CASH_UNDONE', 'PAYMENT_AWAITING_CHARGEBACK_REVERSAL', 'PAYMENT_REPROVED_BY_RISK_ANALYSIS'];
 
     /** @var list<array{0: string, 1: string, 2: string}> */
     protected array $rows = [];
@@ -212,6 +212,7 @@ class AsaasSandboxCheck extends Command
             ...HandleAsaasWebhook::PAID,
             'PAYMENT_OVERDUE',
             ...HandleAsaasWebhook::REVERSED,
+            ...HandleAsaasWebhook::CARD_REFUSED,
             'SUBSCRIPTION_DELETED',
             'SUBSCRIPTION_INACTIVATED',
         ];
