@@ -173,7 +173,7 @@ class AsaasSandboxCheck extends Command
         $label = '3. Troca Pix/boleto → cartão';
 
         try {
-            $subscription = $asaas->createSubscription([
+            $subscription = $this->step('criar assinatura Pix/boleto', fn () => $asaas->createSubscription([
                 'customer' => $customerId,
                 'billingType' => 'UNDEFINED',
                 'value' => 10,
@@ -181,19 +181,28 @@ class AsaasSandboxCheck extends Command
                 'cycle' => 'MONTHLY',
                 'description' => 'Diagnóstico '.config('app.name'),
                 'externalReference' => 'diagnostico',
-            ]);
+            ]));
             $this->subscriptions[] = $subscription['id'];
 
-            $payment = collect($asaas->subscriptionPayments($subscription['id']))->first();
+            // O Asaas pode levar alguns segundos para gerar a 1ª cobrança.
+            $payment = null;
+            foreach ([0, 2, 4] as $wait) {
+                $this->pause($wait);
+                $payment = collect($this->step('listar cobranças da assinatura', fn () => $asaas->subscriptionPayments($subscription['id'])))->first();
+
+                if ($payment) {
+                    break;
+                }
+            }
 
             if (! $payment) {
-                $this->warnRow($label, 'O Asaas não gerou a cobrança na hora; rode o diagnóstico de novo em alguns segundos.');
+                $this->warnRow($label, 'O Asaas não gerou a cobrança a tempo; rode o diagnóstico de novo.');
 
                 return;
             }
 
-            $asaas->cancelSubscription($subscription['id']);
-            $after = $asaas->getPayment($payment['id']);
+            $this->step('encerrar a assinatura', fn () => $asaas->cancelSubscription($subscription['id']));
+            $after = $this->step('consultar a cobrança depois de encerrar', fn () => $asaas->getPayment($payment['id']));
 
             if ($after === null || ($after['deleted'] ?? false)) {
                 $this->ok($label, 'Ao encerrar a assinatura antiga, a cobrança pendente dela foi removida. Não há cobrança em dobro.');
@@ -201,7 +210,33 @@ class AsaasSandboxCheck extends Command
                 $this->failRow($label, 'A cobrança pendente continuou existindo (status '.($after['status'] ?? '?').'). Precisamos removê-la na troca.');
             }
         } catch (Throwable $e) {
-            $this->failRow($label, 'Erro ao testar: '.$e->getMessage());
+            $this->failRow($label, $e->getMessage());
+        }
+    }
+
+    /**
+     * Roda uma etapa e tenta de novo uma vez (o sandbox às vezes responde "erro desconhecido").
+     * Em caso de falha, a mensagem diz qual etapa deu erro.
+     */
+    protected function step(string $name, callable $action): mixed
+    {
+        try {
+            return $action();
+        } catch (Throwable $first) {
+            $this->pause(3);
+
+            try {
+                return $action();
+            } catch (Throwable $second) {
+                throw new AsaasException('Falhou ao '.$name.' (2 tentativas): '.$second->getMessage(), 0, $second);
+            }
+        }
+    }
+
+    protected function pause(int $seconds): void
+    {
+        if ($seconds > 0 && ! app()->runningUnitTests()) {
+            sleep($seconds);
         }
     }
 
