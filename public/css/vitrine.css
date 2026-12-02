@@ -310,9 +310,10 @@ h1, h2, h3 { font-weight: 400; letter-spacing: -0.01em; margin: 0; }
 .banner-slide picture { display: block; width: 100%; height: 100%; }
 .banner-slide img { width: 100%; height: 100%; }
 /* Fundo: mesma imagem cobrindo tudo + camada preta semitransparente */
-.banner-bg { position: absolute; inset: 0; }
-.banner-bg img { object-fit: cover; }
-.banner-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+/* Fundo: a mesma imagem ampliada, desfocada e escurecida, para a imagem da frente (inteira) se destacar. */
+.banner-bg { position: absolute; inset: 0; overflow: hidden; }
+.banner-bg img { object-fit: cover; filter: blur(28px) saturate(1.15); transform: scale(1.2); }
+.banner-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .35); }
 /* Frente: imagem inteira, sem cortes */
 .banner-front { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
 .banner-front img { object-fit: contain; }
