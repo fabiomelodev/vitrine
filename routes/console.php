@@ -2,6 +2,8 @@
 
 use App\Models\Product;
 use App\Models\StorefrontEvent;
+use App\Models\User;
+use App\Support\PushNotifier;
 use App\Support\ServerChecks;
 use App\Support\SubscriptionMailer;
 use App\Support\WeeklySummary;
@@ -45,12 +47,60 @@ Artisan::command('provador:avisos-assinatura', function () {
 // Avisos da assinatura, todo dia às 9h (horário de Brasília).
 Schedule::command('provador:avisos-assinatura')->dailyAt('09:00')->timezone('America/Sao_Paulo');
 
-Artisan::command('lojas:resumo-semanal', function () {
-    $this->info('Resumos enviados: '.WeeklySummary::sendAll());
+Artisan::command('lojas:resumo-semanal
+    {--loja= : Envia só para a loja com este endereço (slug)}
+    {--forcar : Envia mesmo se a loja já recebeu nesta semana ou não teve movimento}', function () {
+    $sent = WeeklySummary::sendAll((bool) $this->option('forcar'), $this->option('loja') ?: null);
+
+    $this->info('Resumos enviados: '.count($sent));
+
+    if ($sent !== []) {
+        $this->table(['Loja', 'Endereço', 'E-mails'], array_map(
+            fn (array $row) => [$row['store'], $row['slug'], implode(', ', $row['emails'])],
+            $sent
+        ));
+    }
 })->purpose('Envia o resumo semanal por e-mail para os lojistas');
 
 // Resumo semanal, toda segunda às 8h (horário de Brasília).
 Schedule::command('lojas:resumo-semanal')->weeklyOn(1, '08:00')->timezone('America/Sao_Paulo');
+
+Artisan::command('push:chaves', function () {
+    if (! class_exists(\Minishlink\WebPush\VAPID::class)) {
+        $this->error('Instale o pacote antes: composer require minishlink/web-push');
+
+        return 1;
+    }
+
+    $keys = \Minishlink\WebPush\VAPID::createVapidKeys();
+
+    $this->info('Coloque estas linhas no .env:');
+    $this->line('VAPID_PUBLIC_KEY='.$keys['publicKey']);
+    $this->line('VAPID_PRIVATE_KEY='.$keys['privateKey']);
+    $this->line('VAPID_SUBJECT=mailto:suporte@'.(parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'exibomais.com.br'));
+    $this->warn('Atenção: trocar as chaves depois invalida as inscrições já feitas (cada pessoa precisa ativar de novo).');
+})->purpose('Gera as chaves VAPID do push notification');
+
+Artisan::command('push:testar {email : E-mail de quem ativou as notificações}', function (string $email) {
+    $user = User::where('email', $email)->first();
+
+    if (! $user) {
+        $this->error('Usuário não encontrado.');
+
+        return 1;
+    }
+
+    if (! PushNotifier::configured()) {
+        $this->error('Push não configurado: instale minishlink/web-push e preencha VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY.');
+
+        return 1;
+    }
+
+    $devices = $user->pushSubscriptions()->count();
+    $sent = app(PushNotifier::class)->test($user);
+
+    $this->info("Aparelhos inscritos: {$devices} · Enviados: {$sent}");
+})->purpose('Envia um push de teste para os aparelhos de um usuário');
 
 // Sinal de vida do agendador: a página "Status do servidor" confere se o cron está rodando.
 Schedule::call(fn () => Cache::forever(ServerChecks::HEARTBEAT_KEY, now()->toIso8601String()))

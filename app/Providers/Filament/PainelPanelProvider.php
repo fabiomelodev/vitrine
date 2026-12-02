@@ -7,6 +7,7 @@ use App\Filament\Painel\Pages\Tenancy\EditStoreProfile;
 use App\Filament\Painel\Pages\Tenancy\RegisterStore;
 use App\Http\Middleware\EnsureStoreHasSubscription;
 use App\Http\Middleware\EnsureStoreIsActive;
+use App\Livewire\Painel\NewOrderAlert;
 use App\Models\Store;
 use App\Support\Platform;
 use Filament\Http\Middleware\Authenticate;
@@ -18,6 +19,7 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -60,6 +62,19 @@ class PainelPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::CONTENT_START,
                 fn () => view('filament.painel.subscription-banner'),
+            )
+            // Manifesto: permite instalar o painel no celular (no iPhone, exigido para o push).
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => '<link rel="manifest" href="'.e(url('painel.webmanifest')).'">'
+                    .'<meta name="apple-mobile-web-app-capable" content="yes">'
+                    .'<meta name="apple-mobile-web-app-title" content="'.e(Platform::name()).'">'
+                    .(($logo = Platform::logoUrl()) ? '<link rel="apple-touch-icon" href="'.e($logo).'">' : ''),
+            )
+            // Som e aviso na tela quando chega pedido novo (botão de ligar/desligar ao lado do usuário).
+            ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn (): string => Blade::render('@livewire(\\'.NewOrderAlert::class.'::class)'),
             )
             ->renderHook(
                 PanelsRenderHook::TENANT_MENU_AFTER,

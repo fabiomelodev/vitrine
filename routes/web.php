@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AsaasWebhookController;
+use App\Http\Controllers\PanelManifestController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TeamInvitationController;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [SiteController::class, 'home'])->name('site.home');
 Route::get('/termos', [SiteController::class, 'terms'])->name('site.terms');
 Route::get('/privacidade', [SiteController::class, 'privacy'])->name('site.privacy');
+
+// Manifesto do painel ("Adicionar à tela de início"; no iPhone é exigido para o push).
+Route::get('/painel.webmanifest', PanelManifestController::class)->name('painel.manifest');
 
 // Convite para a equipe de uma loja (link enviado por e-mail).
 Route::get('/convite/{token}', [TeamInvitationController::class, 'show'])->name('team.invite');

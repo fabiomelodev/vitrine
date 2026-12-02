@@ -5,13 +5,14 @@ namespace App\Actions;
 use App\Models\Order;
 use App\Notifications\NewOrderReceived;
 use App\Support\Format;
+use App\Support\PushNotifier;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 /**
- * Avisa a loja de um pedido novo: sininho do painel + e-mail.
+ * Avisa a loja de um pedido novo: sininho do painel, push no celular/computador e e-mail.
  * Falhas aqui nunca impedem o cliente de concluir o pedido.
  */
 class NotifyNewOrder
@@ -37,6 +38,13 @@ class NotifyNewOrder
             foreach ($store->users()->get() as $user) {
                 $user->notifyNow($notification);
             }
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        // Push para quem ativou as notificações (chega mesmo com o navegador fechado).
+        try {
+            app(PushNotifier::class)->newOrder($order);
         } catch (Throwable $e) {
             report($e);
         }

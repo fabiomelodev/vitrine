@@ -38,6 +38,7 @@ class ServerChecks
             static::storageLink(),
             static::writable(),
             static::asaas($production),
+            static::push(),
         ];
     }
 
@@ -200,6 +201,27 @@ class ServerChecks
         return static::result('asaas', 'Asaas (assinaturas)', $sandbox ? self::WARNING : self::OK,
             $sandbox ? 'Usando o sandbox (ambiente de testes).' : 'Usando o Asaas de produção. Webhook: '.url('webhooks/asaas'),
             $sandbox ? 'Para cobrar de verdade, troque para a URL e a chave de produção.' : null);
+    }
+
+    protected static function push(): array
+    {
+        $label = 'Push de pedido novo';
+
+        if (! class_exists(\Minishlink\WebPush\WebPush::class)) {
+            return static::result('push', $label, self::WARNING,
+                'O pacote de push não está instalado: o lojista recebe o som e o aviso só com o painel aberto.',
+                'No computador: composer require minishlink/web-push e envie a pasta vendor atualizada para o servidor.');
+        }
+
+        if (! PushNotifier::configured()) {
+            return static::result('push', $label, self::WARNING,
+                'Faltam as chaves VAPID: o botão de ativar notificações usa só o aviso local.',
+                'Rode php artisan push:chaves (no servidor: php -d disable_functions= artisan push:chaves) e coloque as 3 linhas no .env.');
+        }
+
+        $devices = \App\Models\PushSubscription::query()->count();
+
+        return static::result('push', $label, self::OK, "Configurado. Aparelhos inscritos: {$devices}.");
     }
 
     protected static function result(string $key, string $label, string $status, string $detail, ?string $fix = null): array
