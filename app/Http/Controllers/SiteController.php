@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Faq;
 use App\Models\Plan;
 use App\Models\Testimonial;
 use App\Support\Platform;
@@ -17,6 +18,7 @@ class SiteController extends Controller
             'plan' => Plan::default(),
             'demoUrl' => Platform::demoStoreUrl(),
             'testimonials' => Testimonial::query()->forHome()->get(),
+            'faqs' => Faq::query()->forHome()->get(),
         ]);
     }
 

@@ -18,5 +18,6 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(DemoStoreSeeder::class);
+        $this->call(FaqSeeder::class);
     }
 }

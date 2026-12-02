@@ -400,18 +400,32 @@
     @endif
 
     {{-- Dúvidas --}}
-    <section class="s-section s-alt" id="duvidas">
-        <div class="s-wrap" style="max-width: 880px">
-            <h2 class="s-title" style="margin-bottom: 24px">Dúvidas <span class="serif">frequentes</span></h2>
-            <div class="s-faq">
-                <details open><summary>Preciso de CNPJ?</summary><p>Não. Você pode assinar com CPF ou CNPJ.</p></details>
-                <details><summary>O cliente paga pelo site?</summary><p>Não. O {{ config('app.name') }} é um catálogo: o cliente monta a sacola e envia o pedido pelo WhatsApp. Pagamento e entrega são combinados direto com você.</p></details>
-                <details><summary>O que acontece depois do teste grátis?</summary><p>Você assina para manter a vitrine no ar. Se não assinar, a vitrine sai do ar, mas seus produtos e pedidos continuam salvos para quando voltar.</p></details>
-                <details><summary>Posso cancelar quando quiser?</summary><p>Sim, pelo próprio painel. A vitrine fica no ar até o fim do período já pago.</p></details>
-                <details><summary>Funciona para outros segmentos além de roupas?</summary><p>Sim. Calçados, acessórios, cosméticos, decoração: qualquer loja que vende pelo WhatsApp.</p></details>
+    @if ($faqs->isNotEmpty())
+        <section class="s-section s-alt" id="duvidas">
+            <div class="s-wrap" style="max-width: 880px">
+                <h2 class="s-title" style="margin-bottom: 24px">Dúvidas <span class="serif">frequentes</span></h2>
+                <div class="s-faq">
+                    @foreach ($faqs as $faq)
+                        <details @if ($loop->first) open @endif>
+                            <summary>{{ $faq->question }}</summary>
+                            <p>{!! nl2br(e($faq->answer)) !!}</p>
+                        </details>
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        {{-- Para o Google mostrar as perguntas direto na busca --}}
+        <script type="application/ld+json">{!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $faqs->map(fn ($faq) => [
+                '@type' => 'Question',
+                'name' => $faq->question,
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq->answer],
+            ])->values(),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @endif
 
     {{-- Chamada final --}}
     <section style="padding-block: 64px">
