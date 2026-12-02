@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'name', 'slug', 'whatsapp', 'email', 'instagram', 'description', 'logo_path',
+    'name', 'slug', 'whatsapp', 'email', 'instagram', 'description', 'logo_path', 'icon_path',
     'address', 'city', 'state', 'opening_hours',
     'delivery_info', 'payment_info', 'exchange_policy',
     'order_prefix', 'order_message_template', 'notify_new_orders', 'weekly_summary', 'is_active',
@@ -275,6 +275,20 @@ class Store extends Model
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * Ícone quadrado (favicon, ícone do celular e imagem do link compartilhado).
+     * Sem ícone enviado, usa a logo.
+     */
+    public function iconPath(): ?string
+    {
+        return $this->icon_path ?: $this->logo_path;
+    }
+
+    public function iconUrl(): ?string
+    {
+        return \App\Support\Format::image($this->iconPath());
     }
 
     public function publicUrl(): string

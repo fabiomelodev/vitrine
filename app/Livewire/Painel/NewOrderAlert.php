@@ -98,11 +98,11 @@ class NewOrderAlert extends Component
         );
     }
 
-    /** Logo da loja; sem logo, a da plataforma. */
+    /** Ícone (ou logo) da loja; sem nenhum, a logo da plataforma. */
     protected function iconUrl(Store $store): ?string
     {
-        if ($store->logo_path) {
-            return Storage::disk('public')->url($store->logo_path);
+        if ($store->iconPath()) {
+            return Storage::disk('public')->url($store->iconPath());
         }
 
         return Platform::logoUrl();

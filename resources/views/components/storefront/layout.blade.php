@@ -2,9 +2,11 @@
 @php
     $pageTitle = $title ? $title.' — '.$store->name : $store->name;
     $logo = \App\Support\Format::image($store->logo_path);
+    // Ícone quadrado (favicon, celular e link compartilhado); sem ícone, a logo.
+    $icon = $store->iconUrl();
     $metaDescription = filled($description) ? $description : ($store->description ?: 'Catálogo da '.$store->name.'. Escolha suas peças e peça pelo WhatsApp.');
-    // Imagem do link compartilhado: foto do produto (quando houver) ou logo da loja.
-    $shareImage = $image ?: $logo;
+    // Imagem do link compartilhado: foto do produto (quando houver) ou ícone/logo da loja.
+    $shareImage = $image ?: $icon;
     $shareImage = $shareImage ? url($shareImage) : null;
     $cssVersion = @filemtime(public_path('css/vitrine.css')) ?: 1;
 @endphp
@@ -23,13 +25,13 @@
     <meta property="og:locale" content="pt_BR">
     @if ($shareImage)
         <meta property="og:image" content="{{ $shareImage }}">
-        <meta property="og:image:alt" content="{{ $image ? $title : 'Logo da '.$store->name }}">
+        <meta property="og:image:alt" content="{{ $image ? $title : $store->name }}">
         <meta name="twitter:card" content="{{ $image ? 'summary_large_image' : 'summary' }}">
         <meta name="twitter:image" content="{{ $shareImage }}">
     @endif
-    @if ($logo)
-        <link rel="icon" href="{{ $logo }}">
-        <link rel="apple-touch-icon" href="{{ $logo }}">
+    @if ($icon)
+        <link rel="icon" href="{{ $icon }}">
+        <link rel="apple-touch-icon" href="{{ $icon }}">
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -117,7 +117,7 @@ class PushNotifier
             return 0;
         }
 
-        $icon = $store->logo_path ? Storage::disk('public')->url($store->logo_path) : Platform::logoUrl();
+        $icon = $store->iconPath() ? Storage::disk('public')->url($store->iconPath()) : Platform::logoUrl();
 
         return $this->deliver($subscriptions, [
             'title' => "Novo pedido #{$order->code}",
