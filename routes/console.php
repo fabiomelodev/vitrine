@@ -72,7 +72,22 @@ Artisan::command('push:chaves', function () {
         return 1;
     }
 
-    $keys = \Minishlink\WebPush\VAPID::createVapidKeys();
+    try {
+        $keys = \Minishlink\WebPush\VAPID::createVapidKeys();
+    } catch (\Throwable $e) {
+        $this->error('O OpenSSL do PHP não conseguiu criar as chaves ('.$e->getMessage().').');
+
+        if (PHP_OS_FAMILY === 'Windows') {
+            $cnf = PushNotifier::findOpenSslConfig() ?? 'C:\\caminho\\para\\openssl.cnf';
+            $this->line('No Windows, o PHP precisa saber onde está o openssl.cnf. No mesmo terminal, rode:');
+            $this->line('  set OPENSSL_CONF='.$cnf.'   (PowerShell: $env:OPENSSL_CONF="'.$cnf.'")');
+            $this->line('  php artisan push:chaves');
+        }
+
+        $this->line('Ou gere as chaves direto no servidor: php -d disable_functions= artisan push:chaves');
+
+        return 1;
+    }
 
     $this->info('Coloque estas linhas no .env:');
     $this->line('VAPID_PUBLIC_KEY='.$keys['publicKey']);
@@ -97,9 +112,14 @@ Artisan::command('push:testar {email : E-mail de quem ativou as notificações}'
     }
 
     $devices = $user->pushSubscriptions()->count();
-    $sent = app(PushNotifier::class)->test($user);
+    $notifier = app(PushNotifier::class);
+    $sent = $notifier->test($user);
 
     $this->info("Aparelhos inscritos: {$devices} · Enviados: {$sent}");
+
+    if ($notifier->lastError()) {
+        $this->error('Motivo da falha: '.$notifier->lastError());
+    }
 })->purpose('Envia um push de teste para os aparelhos de um usuário');
 
 // Sinal de vida do agendador: a página "Status do servidor" confere se o cron está rodando.

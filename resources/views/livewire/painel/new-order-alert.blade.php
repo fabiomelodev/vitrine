@@ -44,9 +44,22 @@
             }
             return this.pushOn
         },
+        wantsPush() {
+            try { return localStorage.getItem('exibo-push') !== 'off' } catch (e) { return true }
+        },
+        changed() {
+            window.dispatchEvent(new CustomEvent('exibo-push-changed'))
+        },
+        async enablePush() {
+            try { localStorage.setItem('exibo-push', 'on') } catch (e) {}
+            if (this.perm === 'default' || (this.perm === 'unsupported' && this.isIosBrowser())) return this.askPermission()
+            if (this.perm === 'granted') await this.subscribe(true)
+            this.changed()
+        },
         init() {
-            // Permissão já dada neste aparelho: renova a inscrição (e liga a quem está logado agora).
-            if (this.perm === 'granted') this.subscribe(false)
+            // Permissão já dada neste aparelho: renova a inscrição (e liga a quem está logado agora),
+            // a não ser que a pessoa tenha removido este aparelho na página Notificações.
+            if (this.perm === 'granted' && this.wantsPush()) this.subscribe(false)
             try { this.on = localStorage.getItem('exibo-order-sound') !== 'off' } catch (e) {}
             const unlock = () => this.audio()
             window.addEventListener('pointerdown', unlock, { once: true })
@@ -79,15 +92,16 @@
             })
         },
         askPermission() {
-            if (this.perm === 'unsupported' && this.isIosBrowser()) { this.iosHint = true; return }
+            if (this.perm === 'unsupported' && this.isIosBrowser()) { this.iosHint = true; this.changed(); return }
             if (this.perm !== 'default') return
+            try { localStorage.setItem('exibo-push', 'on') } catch (e) {}
             Notification.requestPermission().then(async (result) => {
                 this.perm = result
-                if (result !== 'granted') return
                 // Com push: o servidor manda a notificação de teste. Sem push: notificação local.
-                if (! await this.subscribe(true)) {
+                if (result === 'granted' && ! await this.subscribe(true)) {
                     new Notification('Notificações ativadas', { body: 'Você vai ser avisado(a) aqui quando chegar pedido novo, com o painel aberto em alguma aba.' })
                 }
+                this.changed()
             })
         },
         notify(detail) {
@@ -113,6 +127,7 @@
         },
     }"
     x-on:exibo-new-order.window="ring($event.detail)"
+    x-on:exibo-enable-push.window="enablePush()"
     style="display: flex; align-items: center; position: relative"
 >
     @if ($storeId)

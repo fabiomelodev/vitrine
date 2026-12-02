@@ -22,11 +22,42 @@ class PushNotifier
     /** Tempo máximo esperando os serviços de push (o cliente está aguardando o pedido). */
     public const TIMEOUT_SECONDS = 5;
 
+    /** Motivo da última falha de envio, para mostrar no teste do painel. */
+    protected ?string $lastError = null;
+
+    public function lastError(): ?string
+    {
+        return $this->lastError;
+    }
+
     public static function configured(): bool
     {
         return class_exists(WebPush::class)
             && filled(config('services.webpush.public_key'))
             && filled(config('services.webpush.private_key'));
+    }
+
+    /**
+     * No Windows (Laragon/XAMPP), o OpenSSL do PHP não acha o openssl.cnf sozinho e falha ao criar
+     * chaves ("Unable to create the key"). O PHP só lê a variável OPENSSL_CONF ao iniciar, então ela
+     * precisa ser definida antes de rodar o comando. Aqui só localizamos o arquivo para mostrar o caminho.
+     */
+    public static function findOpenSslConfig(): ?string
+    {
+        $phpDir = dirname(PHP_BINARY);
+
+        foreach ([
+            $phpDir.'/extras/ssl/openssl.cnf',
+            $phpDir.'/extras/openssl/openssl.cnf',
+            'C:/laragon/etc/ssl/openssl.cnf',
+            'C:/xampp/apache/conf/openssl.cnf',
+        ] as $path) {
+            if (is_file($path)) {
+                return str_replace('/', DIRECTORY_SEPARATOR, realpath($path) ?: $path);
+            }
+        }
+
+        return null;
     }
 
     public static function publicKey(): ?string
@@ -58,7 +89,7 @@ class PushNotifier
                 'public_key' => Str::limit($p256dh, 250, ''),
                 'auth_token' => Str::limit($auth, 250, ''),
                 'content_encoding' => 'aes128gcm',
-                'device' => $device ? Str::limit($device, 115) : null,
+                'device' => $device ? Str::limit($device, 250, '') : null,
             ],
         );
     }
@@ -116,19 +147,42 @@ class PushNotifier
     }
 
     /**
+     * Cria o cliente do pacote. A versão 10 recebe um cliente HTTP (usamos o Guzzle, que já vem
+     * com o Laravel, com limite de tempo); a versão 9 recebia só o tempo limite em segundos.
+     */
+    protected static function client(): WebPush
+    {
+        $auth = [
+            'VAPID' => [
+                'subject' => config('services.webpush.subject') ?: url('/'),
+                'publicKey' => config('services.webpush.public_key'),
+                'privateKey' => config('services.webpush.private_key'),
+            ],
+        ];
+        $options = ['TTL' => 3600, 'urgency' => 'high'];
+
+        $third = (new \ReflectionMethod(WebPush::class, '__construct'))->getParameters()[2] ?? null;
+
+        if ($third?->getName() === 'client') {
+            return new WebPush($auth, $options, new \GuzzleHttp\Client([
+                'timeout' => self::TIMEOUT_SECONDS,
+                'connect_timeout' => self::TIMEOUT_SECONDS,
+            ]));
+        }
+
+        return new WebPush($auth, $options, self::TIMEOUT_SECONDS);
+    }
+
+    /**
      * @param  Collection<int, PushSubscription>  $subscriptions
      * @param  array<string, mixed>  $payload
      */
     public function deliver(Collection $subscriptions, array $payload): int
     {
+        $this->lastError = null;
+
         try {
-            $webPush = new WebPush([
-                'VAPID' => [
-                    'subject' => config('services.webpush.subject') ?: url('/'),
-                    'publicKey' => config('services.webpush.public_key'),
-                    'privateKey' => config('services.webpush.private_key'),
-                ],
-            ], ['TTL' => 3600, 'urgency' => 'high'], self::TIMEOUT_SECONDS);
+            $webPush = static::client();
 
             $byEndpoint = $subscriptions->keyBy('endpoint');
 
@@ -152,12 +206,22 @@ class PushNotifier
                 } elseif ($report->isSubscriptionExpired()) {
                     // O aparelho cancelou a permissão ou o navegador foi reinstalado.
                     $sub?->delete();
+                } else {
+                    $this->lastError = $report->getReason();
+                    logger()->warning('Push não entregue: '.$report->getReason(), ['endpoint' => Str::limit($report->getEndpoint(), 60)]);
                 }
             }
 
             return $sent;
         } catch (Throwable $e) {
             report($e);
+            $this->lastError = $e->getMessage();
+
+            // Windows (Laragon): o OpenSSL do PHP não acha o openssl.cnf para criar a chave de cada envio.
+            if (PHP_OS_FAMILY === 'Windows' && str_contains($e->getMessage(), 'Unable to create')) {
+                $cnf = static::findOpenSslConfig() ?? 'openssl.cnf da pasta do PHP';
+                $this->lastError = 'O OpenSSL do PHP no Windows não encontrou o openssl.cnf. Crie a variável de ambiente do Windows OPENSSL_CONF='.$cnf.' e reinicie o Laragon. Na hospedagem (Linux) isso não acontece.';
+            }
 
             return 0;
         }

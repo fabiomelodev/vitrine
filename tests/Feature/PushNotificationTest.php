@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\NotifyNewOrder;
 use App\Enums\StoreRole;
 use App\Enums\SubscriptionStatus;
+use App\Filament\Painel\Pages\PushSettings;
 use App\Livewire\Painel\NewOrderAlert;
 use App\Models\PushSubscription;
 use App\Models\Store;
@@ -100,5 +101,43 @@ class PushNotificationTest extends TestCase
             ->assertJsonPath('display', 'standalone');
 
         $this->assertFileExists(public_path('painel-sw.js'));
+    }
+
+    public function test_notifications_page_sends_test_and_removes_devices(): void
+    {
+        $device = PushNotifier::subscribe($this->owner, $this->subscription, 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36');
+        $this->assertSame('Chrome no Android', $device->deviceLabel());
+
+        $this->actingAs($this->owner);
+        Filament::setCurrentPanel(Filament::getPanel('painel'));
+        Filament::setTenant($this->store);
+
+        $this->get('/painel/loja-push/notificacoes')->assertOk()->assertSee('Chrome no Android')->assertSee('Enviar notificação de teste');
+
+        $this->partialMock(PushNotifier::class, function ($mock) {
+            $mock->shouldReceive('deliver')
+                ->once()
+                ->withArgs(fn ($subs, $payload) => $subs->count() === 1 && $payload['title'] === 'Notificações ativadas')
+                ->andReturn(1);
+        });
+
+        Livewire::test(PushSettings::class)
+            ->call('sendTest')
+            ->assertNotified('Teste enviado para 1 de 1 aparelho')
+            ->call('removeDevice', $device->getKey())
+            ->assertDispatched('exibo-push-removed', endpoint: $this->subscription['endpoint']);
+
+        $this->assertSame(0, PushSubscription::count());
+
+        // Sem aparelhos: avisa em vez de enviar.
+        Livewire::test(PushSettings::class)->call('sendTest')->assertNotified('Nenhum aparelho ativado');
+    }
+
+    public function test_staff_also_sees_notifications_page(): void
+    {
+        $staff = User::factory()->create();
+        $this->store->users()->attach($staff, ['role' => StoreRole::Staff->value]);
+
+        $this->actingAs($staff)->get('/painel/loja-push/notificacoes')->assertOk();
     }
 }
