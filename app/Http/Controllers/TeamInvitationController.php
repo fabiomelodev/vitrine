@@ -24,6 +24,13 @@ class TeamInvitationController extends Controller
         $store = $invitation->store;
         $user = Auth::user();
 
+        // Uma conta, uma loja: o e-mail convidado criou ou entrou em outra loja depois do convite.
+        $invited = User::query()->where('email', $invitation->email)->first();
+
+        if ($invited && $invited->stores()->whereKeyNot($store->getKey())->exists()) {
+            return response()->view('team.invite-invalid', ['reason' => StoreTeam::OTHER_STORE_MESSAGE], 409);
+        }
+
         // Já está logado com o e-mail convidado: entra direto na equipe.
         if ($user && strcasecmp($user->email, $invitation->email) === 0) {
             StoreTeam::accept($invitation, $user);
@@ -67,6 +74,10 @@ class TeamInvitationController extends Controller
         ]);
 
         $user = User::query()->where('email', $invitation->email)->first();
+
+        if ($user?->stores()->whereKeyNot($invitation->store_id)->exists()) {
+            return response()->view('team.invite-invalid', ['reason' => StoreTeam::OTHER_STORE_MESSAGE], 409);
+        }
 
         if (! $user) {
             $user = User::create([

@@ -165,4 +165,43 @@ class StoreTeamTest extends TestCase
         $this->expectException(ValidationException::class);
         StoreTeam::remove($this->store, $this->owner);
     }
+
+    public function test_one_account_one_store(): void
+    {
+        // Quem já tem loja não vê "Criar minha loja" e não abre a página.
+        $this->actingAs($this->owner);
+        Filament::setCurrentPanel(Filament::getPanel('painel'));
+        $this->assertFalse(\App\Filament\Painel\Pages\Tenancy\RegisterStore::canView());
+        $this->get('/painel/new')->assertNotFound();
+
+        // Quem ainda não tem loja continua podendo criar.
+        $this->actingAs(User::factory()->create());
+        $this->assertTrue(\App\Filament\Painel\Pages\Tenancy\RegisterStore::canView());
+
+        // Dono de outra loja não pode ser chamado para a equipe.
+        $otherOwner = User::factory()->create(['email' => 'dona@outraloja.test']);
+        $other = Store::create(['name' => 'Outra', 'slug' => 'outra-loja-x', 'whatsapp' => '(11) 98888-7777']);
+        $other->users()->attach($otherOwner, ['role' => StoreRole::Owner->value]);
+
+        try {
+            StoreTeam::invite($this->store, 'dona@outraloja.test', $this->owner);
+            $this->fail('Deveria barrar quem já tem loja.');
+        } catch (ValidationException $e) {
+            $this->assertSame(StoreTeam::OTHER_STORE_MESSAGE, $e->errors()['email'][0]);
+        }
+    }
+
+    public function test_invite_link_refuses_email_that_joined_another_store_meanwhile(): void
+    {
+        StoreTeam::invite($this->store, 'nova@exemplo.com', $this->owner);
+        $url = $this->inviteUrl();
+
+        // Antes de aceitar, a pessoa criou a própria loja com esse e-mail.
+        $user = User::factory()->create(['email' => 'nova@exemplo.com']);
+        $own = Store::create(['name' => 'Própria', 'slug' => 'loja-propria', 'whatsapp' => '(11) 98888-7777']);
+        $own->users()->attach($user, ['role' => StoreRole::Owner->value]);
+
+        $this->get($url)->assertStatus(409)->assertSee('Cada conta participa de uma loja só');
+        $this->assertFalse($user->canAccessTenant($this->store));
+    }
 }

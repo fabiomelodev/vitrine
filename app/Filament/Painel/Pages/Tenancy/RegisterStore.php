@@ -20,6 +20,17 @@ class RegisterStore extends RegisterTenant
         return 'Criar minha loja';
     }
 
+    /**
+     * Uma conta, uma loja: a tela de criar loja só existe para quem ainda não está em nenhuma
+     * (o botão some do menu do topo e o endereço direto dá "não encontrado").
+     */
+    public static function canView(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && ! $user->stores()->exists();
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema
@@ -32,16 +43,12 @@ class RegisterStore extends RegisterTenant
 
     protected function handleRegistration(array $data): Model
     {
-        $firstStore = ! auth()->user()->stores()->exists();
-
         $store = Store::create($data);
 
         $store->users()->attach(auth()->user(), ['role' => StoreRole::Owner->value]);
 
-        // Conversão dos anúncios da plataforma: lojista novo criou a primeira loja (vai na próxima página).
-        if ($firstStore) {
-            PlatformAnalytics::queue('sign_up', ['method' => 'painel']);
-        }
+        // Conversão dos anúncios da plataforma: lojista novo criou a loja (vai na próxima página).
+        PlatformAnalytics::queue('sign_up', ['method' => 'painel']);
 
         return $store;
     }

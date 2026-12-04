@@ -26,30 +26,62 @@
         <div style="display: flex; flex-direction: column; gap: 1.25rem">
             <x-filament::section>
                 <div style="display: flex; flex-direction: column; gap: 1.25rem">
+                    @php
+                        $themes = [
+                            'claro' => ['Claro', 'Fundo creme', '<rect width="36" height="64" rx="5" fill="#F5F3EF" stroke="#D9D2C7"/><rect x="5" y="12" width="26" height="30" rx="3" fill="#C9B79C"/><rect x="9" y="47" width="18" height="3" rx="1.5" fill="#1C1A17"/><rect x="12" y="53" width="12" height="4" rx="2" fill="#1C1A17"/>'],
+                            'escuro' => ['Escuro', 'Fundo grafite', '<rect width="36" height="64" rx="5" fill="#1C1A17"/><rect x="5" y="12" width="26" height="30" rx="3" fill="#8C7A62"/><rect x="9" y="47" width="18" height="3" rx="1.5" fill="#F5F3EF"/><rect x="12" y="53" width="12" height="4" rx="2" fill="#F5F3EF"/>'],
+                            'foto' => ['Foto inteira', 'A foto ocupa a tela', '<defs><linearGradient id="g-foto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9A07E"/><stop offset=".6" stop-color="#6F5B45"/><stop offset="1" stop-color="#1C1A17"/></linearGradient></defs><rect width="36" height="64" rx="5" fill="url(#g-foto)"/><rect x="9" y="47" width="18" height="3" rx="1.5" fill="#fff"/><rect x="12" y="53" width="12" height="4" rx="2" fill="#fff"/>'],
+                        ];
+                        $fits = [
+                            'inteira' => ['Foto inteira', 'Não corta nada. O espaço que sobra ganha a mesma foto desfocada.', '<rect width="36" height="44" rx="5" fill="#B9A9C9" opacity=".45"/><rect x="2" y="2" width="32" height="40" rx="4" fill="#9C8BB0" opacity=".35"/><rect x="5" y="12" width="26" height="20" rx="2" fill="#5E4A7A"/>'],
+                            'preencher' => ['Preencher', 'Ocupa todo o espaço, mas pode cortar as bordas da foto.', '<rect width="36" height="44" rx="5" fill="#5E4A7A"/><path d="M4 4h6M4 4v6M32 4h-6M32 4v6M4 40h6M4 40v-6M32 40h-6M32 40v-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'],
+                        ];
+                    @endphp
+                    <style>
+                        .ps-options { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+                        .ps-option { position: relative; display: flex; align-items: center; gap: .75rem; width: 100%; padding: .625rem .75rem; text-align: left; border-radius: .75rem; cursor: pointer;
+                            border: 1px solid color-mix(in oklab, currentColor 16%, transparent); background: color-mix(in oklab, currentColor 2%, transparent);
+                            transition: border-color .15s, background-color .15s, box-shadow .15s; }
+                        .ps-option:hover { border-color: color-mix(in oklab, currentColor 35%, transparent); background: color-mix(in oklab, currentColor 5%, transparent); }
+                        .ps-option:focus-visible { outline: 2px solid var(--primary-500, #78716c); outline-offset: 2px; }
+                        .ps-option.is-active { border-color: var(--primary-600, #57534e); box-shadow: 0 0 0 1px var(--primary-600, #57534e); background: color-mix(in oklab, var(--primary-500, #78716c) 8%, transparent); }
+                        .ps-option svg.ps-thumb { flex: 0 0 auto; border-radius: 5px; }
+                        .ps-option .ps-text { display: flex; flex-direction: column; gap: .125rem; min-width: 0; padding-right: 1.25rem; }
+                        .ps-option .ps-title { font-size: .875rem; font-weight: 600; }
+                        .ps-option .ps-hint { font-size: .75rem; opacity: .7; line-height: 1.35; }
+                        .ps-option .ps-check { position: absolute; top: .5rem; right: .5rem; width: 1.125rem; height: 1.125rem; border-radius: 999px; border: 1.5px solid color-mix(in oklab, currentColor 30%, transparent); display: flex; align-items: center; justify-content: center; }
+                        .ps-option.is-active .ps-check { background: var(--primary-600, #57534e); border-color: var(--primary-600, #57534e); color: #fff; }
+                        .ps-option:not(.is-active) .ps-check svg { display: none; }
+                    </style>
+
                     <div style="display: flex; flex-direction: column; gap: .5rem">
-                        <span style="{{ $label }}">Modelo</span>
-                        <div style="display: flex; gap: .5rem; flex-wrap: wrap">
-                            @foreach (['claro' => 'Claro', 'escuro' => 'Escuro', 'foto' => 'Foto inteira'] as $key => $name)
-                                <button type="button" x-on:click="theme = '{{ $key }}'"
-                                    x-bind:aria-pressed="(theme === '{{ $key }}').toString()"
-                                    x-bind:style="theme === '{{ $key }}'
-                                        ? 'background: var(--primary-600, #57534e); color: #fff; border-color: transparent'
-                                        : ''"
-                                    style="padding: .375rem .875rem; border-radius: .5rem; font-size: .875rem; font-weight: 600; border: 1px solid color-mix(in oklab, currentColor 20%, transparent); cursor: pointer">{{ $name }}</button>
+                        <span id="ps-modelo" style="{{ $label }}">Modelo</span>
+                        <div class="ps-options" role="radiogroup" aria-labelledby="ps-modelo">
+                            @foreach ($themes as $key => [$name, $hint, $svg])
+                                <button type="button" role="radio" class="ps-option"
+                                    x-on:click="theme = '{{ $key }}'"
+                                    x-bind:class="{ 'is-active': theme === '{{ $key }}' }"
+                                    x-bind:aria-checked="(theme === '{{ $key }}').toString()">
+                                    <svg class="ps-thumb" width="27" height="48" viewBox="0 0 36 64" aria-hidden="true">{!! $svg !!}</svg>
+                                    <span class="ps-text"><span class="ps-title">{{ $name }}</span><span class="ps-hint">{{ $hint }}</span></span>
+                                    <span class="ps-check" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+                                </button>
                             @endforeach
                         </div>
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: .5rem">
-                        <span style="{{ $label }}">Ajuste da foto</span>
-                        <div style="display: flex; gap: .5rem; flex-wrap: wrap">
-                            @foreach (['inteira' => 'Foto inteira (fundo desfocado)', 'preencher' => 'Preencher (pode cortar)'] as $key => $name)
-                                <button type="button" x-on:click="fit = '{{ $key }}'"
-                                    x-bind:aria-pressed="(fit === '{{ $key }}').toString()"
-                                    x-bind:style="fit === '{{ $key }}'
-                                        ? 'background: var(--primary-600, #57534e); color: #fff; border-color: transparent'
-                                        : ''"
-                                    style="padding: .375rem .875rem; border-radius: .5rem; font-size: .875rem; font-weight: 600; border: 1px solid color-mix(in oklab, currentColor 20%, transparent); cursor: pointer">{{ $name }}</button>
+                        <span id="ps-ajuste" style="{{ $label }}">Ajuste da foto</span>
+                        <div class="ps-options" role="radiogroup" aria-labelledby="ps-ajuste" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+                            @foreach ($fits as $key => [$name, $hint, $svg])
+                                <button type="button" role="radio" class="ps-option"
+                                    x-on:click="fit = '{{ $key }}'"
+                                    x-bind:class="{ 'is-active': fit === '{{ $key }}' }"
+                                    x-bind:aria-checked="(fit === '{{ $key }}').toString()">
+                                    <svg class="ps-thumb" width="36" height="44" viewBox="0 0 36 44" aria-hidden="true">{!! $svg !!}</svg>
+                                    <span class="ps-text"><span class="ps-title">{{ $name }}</span><span class="ps-hint">{{ $hint }}</span></span>
+                                    <span class="ps-check" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+                                </button>
                             @endforeach
                         </div>
                     </div>
@@ -60,7 +92,7 @@
                             <div style="display: flex; gap: .5rem; flex-wrap: wrap">
                                 @foreach ($photos as $p)
                                     <button type="button" x-on:click="photo = @js($p['full'])"
-                                        x-bind:style="photo === @js($p['full']) ? 'outline: 3px solid var(--primary-500, #78716c); outline-offset: 2px' : 'opacity: .75'"
+                                        x-bind:style="photo === @js($p['full']) ? 'outline: 3px solid var(--primary-600, #57534e); outline-offset: 2px' : 'opacity: .7'"
                                         style="width: 56px; height: 70px; border-radius: .5rem; overflow: hidden; padding: 0; border: 0; cursor: pointer; background: #eee">
                                         <img src="{{ $p['thumb'] ?? $p['full'] }}" alt="Usar esta foto" style="width: 100%; height: 100%; object-fit: cover">
                                     </button>

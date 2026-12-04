@@ -28,6 +28,8 @@ class StoreTeam
 
     public const ADDED = 'added';
 
+    public const OTHER_STORE_MESSAGE = 'Este e-mail já está ligado a outra loja. Cada conta participa de uma loja só: peça para a pessoa usar outro e-mail.';
+
     public const INVITED = 'invited';
 
     /**
@@ -85,7 +87,14 @@ class StoreTeam
             throw ValidationException::withMessages(['email' => 'Limite de '.self::MAX_STAFF.' pessoas na equipe. Remova alguém ou cancele um convite para chamar outra pessoa.']);
         }
 
-        if ($user = User::query()->where('email', $email)->first()) {
+        $user = User::query()->where('email', $email)->first();
+
+        // Uma conta, uma loja: quem já tem loja (ou está em outra equipe) precisa usar outro e-mail.
+        if ($user && $user->stores()->exists()) {
+            throw ValidationException::withMessages(['email' => static::OTHER_STORE_MESSAGE]);
+        }
+
+        if ($user) {
             DB::transaction(function () use ($store, $user, $email) {
                 $store->users()->attach($user, ['role' => StoreRole::Staff->value]);
                 static::forgetInvites($store, $email);
