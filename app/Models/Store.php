@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'name', 'slug', 'whatsapp', 'email', 'instagram', 'description', 'logo_path', 'icon_path',
+    'name', 'slug', 'whatsapp', 'email', 'instagram', 'meta_pixel_id', 'ga_measurement_id', 'description', 'logo_path', 'icon_path',
     'address', 'city', 'state', 'opening_hours',
     'delivery_info', 'payment_info', 'exchange_policy',
     'order_prefix', 'order_message_template', 'notify_new_orders', 'weekly_summary', 'is_active',
@@ -204,6 +204,11 @@ class Store extends Model
     public function banners(): HasMany
     {
         return $this->hasMany(Banner::class)->orderBy('position');
+    }
+
+    public function coupons(): HasMany
+    {
+        return $this->hasMany(Coupon::class);
     }
 
     public function orders(): HasMany

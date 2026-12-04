@@ -12,6 +12,7 @@ use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use UnitEnum;
 
 /**
  * Página "Equipe": só o(a) dono(a) vê. Convida, reenvia e remove pessoas.
@@ -25,6 +26,8 @@ class Team extends Page
     protected static ?string $title = 'Equipe';
 
     protected static ?string $slug = 'equipe';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Gestão';
 
     protected static ?int $navigationSort = 80;
 

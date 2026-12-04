@@ -92,6 +92,36 @@
 
             @if ($lines->isNotEmpty())
                 <div class="cart-foot">
+                    @if ($coupon)
+                        <div class="coupon-applied" role="status">
+                            <span>
+                                <strong>Cupom {{ $coupon->code }}</strong>
+                                <span class="small muted">{{ $coupon->label() }}</span>
+                                @if ($couponProblem)
+                                    <span class="small coupon-warn">{{ $couponProblem }}</span>
+                                @endif
+                            </span>
+                            <button type="button" class="link-btn" wire:click="removeCoupon">Remover</button>
+                        </div>
+                    @elseif ($acceptsCoupons)
+                        <div x-data="{ show: @js($couponError !== null) }">
+                            <button type="button" class="link-btn" x-show="! show" @click="show = true; $nextTick(() => $refs.coupon.focus())">Tem cupom de desconto?</button>
+                            <form class="coupon-form" x-show="show" x-cloak wire:submit="applyCoupon">
+                                <label class="sr-only" for="cupom-{{ $inline ? 'p' : 'd' }}">Código do cupom</label>
+                                <input id="cupom-{{ $inline ? 'p' : 'd' }}" x-ref="coupon" type="text" wire:model="couponCode" placeholder="Código do cupom"
+                                       autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30"
+                                       aria-invalid="{{ $couponError ? 'true' : 'false' }}" aria-describedby="cupom-erro">
+                                <button type="submit" class="btn" wire:loading.attr="disabled" wire:target="applyCoupon">Aplicar</button>
+                            </form>
+                            @if ($couponError)
+                                <span id="cupom-erro" class="error-text" role="alert">{{ $couponError }}</span>
+                            @endif
+                        </div>
+                    @endif
+                    @if ($discount > 0)
+                        <div class="total-row small"><span>Subtotal</span><span>{{ Format::money($subtotal) }}</span></div>
+                        <div class="total-row small coupon-discount"><span>Desconto ({{ $coupon->code }})</span><span>− {{ Format::money($discount) }}</span></div>
+                    @endif
                     <div class="total-row"><span style="font-weight: 600">Total estimado</span><strong>{{ Format::money($total) }}</strong></div>
                     @if ($hasUnavailable)
                         <span class="small" style="color: var(--red)">Peças indisponíveis não entram no pedido.</span>

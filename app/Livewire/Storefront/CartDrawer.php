@@ -6,7 +6,9 @@ use App\Actions\PlaceOrder;
 use App\Livewire\Storefront\Concerns\InteractsWithStore;
 use App\Models\Product;
 use App\Models\StorefrontEvent;
+use App\Support\CartCoupon;
 use App\Support\CartLine;
+use App\Support\StoreAnalytics;
 use App\Support\StorefrontTracker;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
@@ -37,6 +39,11 @@ class CartDrawer extends Component
     public ?array $direct = null;
 
     public ?int $picking = null;
+
+    /** Código digitado no campo "Tem cupom?". */
+    public string $couponCode = '';
+
+    public ?string $couponError = null;
 
     #[On('open-cart')]
     public function openCart(): void
@@ -110,7 +117,23 @@ class CartDrawer extends Component
 
         // Peça adicionada pelo "Complete o look".
         StorefrontTracker::record($this->store(), StorefrontEvent::ADD_TO_CART, $product->getKey(), 'sugestao', 1);
+        $this->track('add_to_cart', [StoreAnalytics::item($product, 1, $variantId ? $product->variants->firstWhere('id', $variantId)?->label() : null)]);
         $this->dispatch('cart-count-changed')->to(CartButton::class);
+    }
+
+    public function applyCoupon(): void
+    {
+        $this->couponError = CartCoupon::for($this->store())->apply($this->couponCode);
+
+        if (! $this->couponError) {
+            $this->couponCode = '';
+        }
+    }
+
+    public function removeCoupon(): void
+    {
+        CartCoupon::for($this->store())->clear();
+        $this->couponError = null;
     }
 
     public function startCheckout(): void
@@ -118,6 +141,7 @@ class CartDrawer extends Component
         $this->direct = null;
         $this->resetErrorBag();
         $this->step = 'form';
+        $this->trackCheckout();
     }
 
     #[On('checkout-direct')]
@@ -127,6 +151,7 @@ class CartDrawer extends Component
         $this->resetErrorBag();
         $this->open = true;
         $this->step = 'form';
+        $this->trackCheckout();
     }
 
     public function backToCart(): void
@@ -187,12 +212,23 @@ class CartDrawer extends Component
             ]);
         }
 
-        $order = $placeOrder->handle($this->store(), $lines, $this->name, $this->phone);
+        $available = $lines->filter(fn (CartLine $l) => $l->isAvailable());
+        $coupon = CartCoupon::for($this->store())->summary($available->sum(fn (CartLine $l) => $l->total()));
+
+        $order = $placeOrder->handle(
+            $this->store(), $lines, $this->name, $this->phone,
+            $coupon['problem'] ? null : $coupon['coupon'],
+        );
 
         StorefrontTracker::attachToOrder($this->store(), $order);
 
         if (! $this->direct) {
             $this->cart()->clear();
+        }
+
+        // Cupom usado: sai da sacola junto com as peças.
+        if ($order->coupon_id) {
+            CartCoupon::for($this->store())->clear();
         }
 
         session()->put('order.just_placed', $order->public_token);
@@ -201,6 +237,27 @@ class CartDrawer extends Component
             'storeSlug' => $this->store()->slug,
             'token' => $order->public_token,
         ]);
+    }
+
+    /**
+     * Pixel da Meta / Google Analytics da loja (quando configurados).
+     *
+     * @param  list<array<string, mixed>>  $items
+     */
+    protected function track(string $event, array $items): void
+    {
+        if (StoreAnalytics::enabled($this->store())) {
+            $this->dispatch('storefront-track', event: $event, params: StoreAnalytics::payload($items));
+        }
+    }
+
+    protected function trackCheckout(): void
+    {
+        $this->track('begin_checkout', $this->checkoutLines()
+            ->filter(fn (CartLine $l) => $l->isAvailable())
+            ->map(fn (CartLine $l) => StoreAnalytics::item($l->product, $l->qty, $l->variantLabel()))
+            ->values()
+            ->all());
     }
 
     /**
@@ -256,11 +313,20 @@ class CartDrawer extends Component
         $lines = $this->checkoutLines();
         $available = $lines->filter(fn (CartLine $l) => $l->isAvailable());
 
+        $coupons = CartCoupon::for($this->store());
+        $summary = $coupons->summary($available->sum(fn (CartLine $l) => $l->total()));
+
         return view('storefront.livewire.cart-drawer', [
             'store' => $this->store(),
             'lines' => $lines,
             'count' => $available->sum('qty'),
-            'total' => $available->sum(fn (CartLine $l) => $l->total()),
+            'subtotal' => $summary['subtotal'],
+            'discount' => $summary['discount'],
+            'total' => $summary['total'],
+            'coupon' => $summary['coupon'],
+            'couponProblem' => $summary['problem'],
+            // O campo "Tem cupom?" só aparece se a loja tiver algum cupom valendo.
+            'acceptsCoupons' => $summary['coupon'] || $coupons->storeHasCoupons(),
             'hasUnavailable' => $lines->count() !== $available->count(),
             'suggestions' => $this->direct ? collect() : $this->suggestions($lines),
         ]);

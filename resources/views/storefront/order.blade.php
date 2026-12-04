@@ -1,7 +1,13 @@
 @php use App\Support\Format; @endphp
-<x-storefront.layout title="Pedido #{{ $order->code }}">
+@php
+    // Pedido recém-enviado: conta como conversão no Pixel/Analytics (só uma vez, não a cada visita ao link).
+    $track = $autoOpen ? [['purchase', \App\Support\StoreAnalytics::purchase($order)]] : [];
+    // Com Pixel/Analytics, espera um pouco mais antes de abrir o WhatsApp para o evento ser enviado.
+    $openDelay = $autoOpen && \App\Support\StoreAnalytics::shouldLoad($store) ? 1500 : 600;
+@endphp
+<x-storefront.layout title="Pedido #{{ $order->code }}" :track="$track">
     <div class="confirm"
-         @if ($autoOpen) x-data x-init="setTimeout(() => { window.location.href = @js($whatsappUrl) }, 600)" @endif>
+         @if ($autoOpen) x-data x-init="setTimeout(() => { window.location.href = @js($whatsappUrl) }, {{ $openDelay }})" @endif>
         <div class="confirm-main">
             <span class="check-circle" aria-hidden="true"><x-storefront.icon name="check" :size="30" /></span>
             <div class="stack" style="gap: 10px">
@@ -51,7 +57,11 @@
                     </li>
                 @endforeach
             </ul>
-            <div class="total-row" style="border-top: 1px solid #EEEAE4; padding-top: 12px"><span style="font-weight: 600">Total estimado</span><strong>{{ Format::money($order->total) }}</strong></div>
+            @if ((float) $order->discount > 0)
+                <div class="total-row small" style="border-top: 1px solid #EEEAE4; padding-top: 12px"><span>Subtotal</span><span>{{ Format::money($order->subtotal) }}</span></div>
+                <div class="total-row small coupon-discount"><span>Cupom {{ $order->coupon_code }}</span><span>− {{ Format::money($order->discount) }}</span></div>
+            @endif
+            <div class="total-row" @if ((float) $order->discount <= 0) style="border-top: 1px solid #EEEAE4; padding-top: 12px" @endif><span style="font-weight: 600">Total estimado</span><strong>{{ Format::money($order->total) }}</strong></div>
             <p class="small muted" style="margin: 0; background: var(--bg); border-radius: 10px; padding: 10px 12px">Sua sacola foi esvaziada. Se mudar de ideia, a loja ajusta o pedido pela conversa.</p>
             <a href="{{ route('storefront.home', $store->slug) }}" class="btn">Continuar navegando</a>
         </aside>

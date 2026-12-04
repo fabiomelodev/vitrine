@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Store;
 use App\Support\CartLine;
@@ -22,7 +23,7 @@ class PlaceOrder
     /**
      * @param  Collection<int, CartLine>  $lines
      */
-    public function handle(Store $store, Collection $lines, string $customerName, string $customerPhone): Order
+    public function handle(Store $store, Collection $lines, string $customerName, string $customerPhone, ?Coupon $coupon = null): Order
     {
         $lines = $lines->filter(fn (CartLine $line) => $line->isAvailable())->values();
 
@@ -30,17 +31,33 @@ class PlaceOrder
             throw new InvalidArgumentException('A sacola não tem peças disponíveis.');
         }
 
-        $order = DB::transaction(function () use ($store, $lines, $customerName, $customerPhone): Order {
+        $order = DB::transaction(function () use ($store, $lines, $customerName, $customerPhone, $coupon): Order {
             $subtotal = round($lines->sum(fn (CartLine $line) => $line->total()), 2);
+
+            // Cupom: confere de novo com o registro travado (limite de usos sem corrida entre pedidos).
+            $coupon = $coupon
+                ? Coupon::query()->where('store_id', $store->getKey())->lockForUpdate()->find($coupon->getKey())
+                : null;
+
+            if ($coupon && $coupon->problem($subtotal)) {
+                $coupon = null;
+            }
+
+            $discount = $coupon ? $coupon->discountFor($subtotal) : 0.0;
 
             /** @var Order $order */
             $order = $store->orders()->create([
                 'customer_name' => trim($customerName),
                 'customer_phone' => $customerPhone,
                 'subtotal' => $subtotal,
-                'discount' => 0,
-                'total' => $subtotal,
+                'discount' => $discount,
+                'total' => round($subtotal - $discount, 2),
             ]);
+
+            if ($coupon) {
+                $order->forceFill(['coupon_id' => $coupon->getKey(), 'coupon_code' => $coupon->code])->save();
+                $coupon->increment('uses');
+            }
 
             foreach ($lines as $line) {
                 $order->items()->create([
@@ -90,6 +107,11 @@ class PlaceOrder
                 .' — '.Format::money($line->total());
         })->implode("\n");
 
-        return $opening."\n".$items."\nTotal estimado: ".Format::money($order->total);
+        $totals = (float) $order->discount > 0
+            ? "\nSubtotal: ".Format::money($order->subtotal)
+                ."\nCupom {$order->coupon_code}: -".Format::money($order->discount)
+            : '';
+
+        return $opening."\n".$items.$totals."\nTotal estimado: ".Format::money($order->total);
     }
 }

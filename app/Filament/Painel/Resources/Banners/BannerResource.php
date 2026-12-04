@@ -24,6 +24,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /**
  * Banners do carrossel do topo da vitrine.
@@ -38,7 +39,9 @@ class BannerResource extends Resource
 
     protected static ?string $pluralModelLabel = 'banners';
 
-    protected static ?int $navigationSort = 3;
+    protected static string|UnitEnum|null $navigationGroup = 'Produtos e Mídias';
+
+    protected static ?int $navigationSort = 5;
 
     protected static function linkIs(Get $get, BannerLinkType $type): bool
     {

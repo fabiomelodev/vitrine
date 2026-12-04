@@ -32,7 +32,7 @@
         <p>Você pode pedir confirmação de tratamento, acesso, correção, anonimização, portabilidade e exclusão dos seus dados, além de informações sobre compartilhamento, {!! \App\Support\Platform::contactPhrase() !!}.</p>
 
         <h2>7. Cookies</h2>
-        <p>Usamos cookies essenciais para manter a sessão (login e sacola) e o funcionamento do site. Não usamos cookies de publicidade.</p>
+        <p>Usamos cookies essenciais para manter a sessão (login e sacola) e o funcionamento do site. A plataforma não usa cookies de publicidade. Cada lojista pode ativar, na própria vitrine, o Pixel da Meta e o Google Analytics para medir visitas e anúncios; nesse caso, esses serviços podem gravar cookies no navegador de quem visita aquela vitrine, e o lojista é o responsável por esse uso. Você pode bloquear ou apagar cookies nas configurações do seu navegador.</p>
 
         <h2>8. Contato do encarregado (DPO)</h2>
         <p>{{ \App\Support\Platform::dpoName() }}, que pode ser contatado {!! \App\Support\Platform::dpoContactPhrase() !!}.</p>

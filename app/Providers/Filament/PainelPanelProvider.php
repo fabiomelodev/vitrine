@@ -48,6 +48,8 @@ class PainelPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Stone,
             ])
+            // Ordem dos grupos do menu lateral (o Painel de controle fica no topo, sem grupo).
+            ->navigationGroups(['Análise', 'Produtos e Mídias', 'Gestão', 'Outros'])
             ->tenant(Store::class, slugAttribute: 'slug')
             ->tenantRegistration(RegisterStore::class)
             ->tenantProfile(EditStoreProfile::class)

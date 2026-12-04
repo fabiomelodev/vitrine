@@ -16,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\ValidationException;
+use UnitEnum;
 
 /**
  * Página "Assinatura" do painel do lojista.
@@ -30,7 +31,9 @@ class Subscription extends Page
 
     protected static ?string $slug = 'assinatura';
 
-    protected static ?int $navigationSort = 90;
+    protected static string|UnitEnum|null $navigationGroup = 'Outros';
+
+    protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.painel.pages.subscription';
 

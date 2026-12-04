@@ -8,6 +8,7 @@ use App\Models\ProductVariant;
 use App\Models\StorefrontEvent;
 use App\Support\Cart;
 use App\Support\Format;
+use App\Support\StoreAnalytics;
 use App\Support\StorefrontTracker;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
@@ -196,6 +197,7 @@ class ProductOptions extends Component
         $this->added = true;
 
         StorefrontTracker::record($this->store(), StorefrontEvent::ADD_TO_CART, $this->productId, null, $this->qty);
+        $this->trackAddToCart($variant?->label());
 
         $this->dispatch('cart-updated');
     }
@@ -211,8 +213,22 @@ class ProductOptions extends Component
         $this->error = null;
 
         StorefrontTracker::record($this->store(), StorefrontEvent::ADD_TO_CART, $this->productId, 'pedido_direto', $this->qty);
+        $this->trackAddToCart($variant?->label());
 
         $this->dispatch('checkout-direct', productId: $this->productId, variantId: $variant?->getKey(), qty: $this->qty);
+    }
+
+    /** Pixel da Meta / Google Analytics da loja (quando configurados). */
+    protected function trackAddToCart(?string $variant): void
+    {
+        if (! StoreAnalytics::enabled($this->store())) {
+            return;
+        }
+
+        $this->dispatch('storefront-track',
+            event: 'add_to_cart',
+            params: StoreAnalytics::payload([StoreAnalytics::item($this->product(), $this->qty, $variant)]),
+        );
     }
 
     public function render()

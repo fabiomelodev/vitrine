@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'image' => null])
+@props(['title' => null, 'description' => null, 'image' => null, 'track' => []])
 @php
     $pageTitle = $title ? $title.' — '.$store->name : $store->name;
     $logo = \App\Support\Format::image($store->logo_path);
@@ -33,6 +33,7 @@
         <link rel="icon" href="{{ $icon }}">
         <link rel="apple-touch-icon" href="{{ $icon }}">
     @endif
+    <x-storefront.analytics :store="$store" :events="$track" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Instrument+Serif:ital@0;1&display=swap">
@@ -144,6 +145,11 @@
     </nav>
 
     <main id="conteudo">
+        @if ($couponNotice = session('coupon_notice'))
+            <div class="container">
+                <div @class(['coupon-notice', 'is-error' => ! $couponNotice['ok']]) role="status">{{ $couponNotice['text'] }}</div>
+            </div>
+        @endif
         {{ $slot }}
     </main>
 

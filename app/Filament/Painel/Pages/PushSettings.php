@@ -8,6 +8,7 @@ use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use UnitEnum;
 
 /**
  * Página "Notificações": ativar o push neste aparelho, ver os aparelhos inscritos
@@ -23,7 +24,9 @@ class PushSettings extends Page
 
     protected static ?string $slug = 'notificacoes';
 
-    protected static ?int $navigationSort = 85;
+    protected static string|UnitEnum|null $navigationGroup = 'Outros';
+
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.painel.pages.push-settings';
 

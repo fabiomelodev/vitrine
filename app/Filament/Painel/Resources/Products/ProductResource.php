@@ -4,6 +4,7 @@ namespace App\Filament\Painel\Resources\Products;
 
 use App\Filament\Painel\Resources\Products\Pages\CreateProduct;
 use App\Filament\Painel\Resources\Products\Pages\EditProduct;
+use App\Filament\Painel\Resources\Products\Pages\ImportProducts;
 use App\Filament\Painel\Resources\Products\Pages\ListProducts;
 use App\Filament\Painel\Resources\Products\Schemas\ProductForm;
 use App\Filament\Painel\Resources\Products\Tables\ProductsTable;
@@ -15,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class ProductResource extends Resource
 {
@@ -28,7 +30,9 @@ class ProductResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 1;
+    protected static string|UnitEnum|null $navigationGroup = 'Produtos e Mídias';
+
+    protected static ?int $navigationSort = 2;
 
     /**
      * Limite de produtos do plano (hoje: 200).
@@ -55,6 +59,7 @@ class ProductResource extends Resource
         return [
             'index' => ListProducts::route('/'),
             'create' => CreateProduct::route('/create'),
+            'import' => ImportProducts::route('/importar'),
             'edit' => EditProduct::route('/{record}/edit'),
         ];
     }

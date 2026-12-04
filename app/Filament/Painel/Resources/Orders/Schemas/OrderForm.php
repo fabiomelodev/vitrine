@@ -76,6 +76,11 @@ class OrderForm
                             ->schema([
                                 TextEntry::make('subtotal')->label('Subtotal')->money('BRL'),
                                 TextEntry::make('discount')->label('Desconto')->money('BRL'),
+                                TextEntry::make('coupon_code')
+                                    ->label('Cupom')
+                                    ->badge()
+                                    ->color('success')
+                                    ->visible(fn (Order $record) => filled($record->coupon_code)),
                                 TextEntry::make('total')->label('Total estimado')->money('BRL')->weight('bold'),
                             ]),
                         Section::make('Atendimento')

@@ -45,6 +45,11 @@ class Order extends Model
         return $this->belongsTo(Store::class);
     }
 
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);

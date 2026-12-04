@@ -36,6 +36,11 @@ class NewOrderReceived extends Notification
             $mail->line("• {$item->quantity}x {$item->product_name}".($variant ? " ({$variant})" : '').' — '.Format::money($item->total));
         }
 
+        if ((float) $order->discount > 0) {
+            $mail->line('Subtotal: '.Format::money($order->subtotal))
+                ->line("Cupom {$order->coupon_code}: -".Format::money($order->discount));
+        }
+
         return $mail
             ->line('**Total estimado: '.Format::money($order->total).'**')
             ->action('Ver pedido no painel', url("painel/{$store->slug}/orders/{$order->getKey()}"))

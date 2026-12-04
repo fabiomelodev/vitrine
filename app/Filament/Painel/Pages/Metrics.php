@@ -12,6 +12,7 @@ use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Url;
+use UnitEnum;
 
 /**
  * Página "Métricas" do painel do lojista.
@@ -25,6 +26,8 @@ class Metrics extends Page
     protected static ?string $title = 'Métricas';
 
     protected static ?string $slug = 'metricas';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Análise';
 
     protected static ?int $navigationSort = -1;
 

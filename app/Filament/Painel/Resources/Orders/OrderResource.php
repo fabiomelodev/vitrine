@@ -14,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /**
  * Pedidos enviados pela sacola da vitrine. Não são criados pelo painel.
@@ -30,7 +31,9 @@ class OrderResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'code';
 
-    protected static ?int $navigationSort = 0;
+    protected static string|UnitEnum|null $navigationGroup = 'Produtos e Mídias';
+
+    protected static ?int $navigationSort = 1;
 
     public static function canCreate(): bool
     {

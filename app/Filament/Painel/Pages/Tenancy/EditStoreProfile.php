@@ -4,6 +4,7 @@ namespace App\Filament\Painel\Pages\Tenancy;
 
 use App\Filament\Shared\StoreFields;
 use App\Models\Store;
+use App\Support\StoreAnalytics;
 use App\Support\StoreTeam;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
@@ -14,8 +15,10 @@ use Filament\Pages\Tenancy\EditTenantProfile;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 
 /**
  * "Configurações da loja": dados que aparecem na vitrine e na página Sobre.
@@ -130,6 +133,26 @@ class EditStoreProfile extends EditTenantProfile
                                     ->placeholder('Olá, {loja}! Sou {cliente} e quero fazer o pedido {codigo}:')
                                     ->helperText('Variáveis: {loja}, {cliente}, {codigo}. Os itens e o total entram logo abaixo.')
                                     ->rows(2),
+                            ]),
+                        Tab::make('Divulgação')
+                            ->schema([
+                                TextInput::make('meta_pixel_id')
+                                    ->label('Pixel da Meta (Facebook e Instagram)')
+                                    ->placeholder('Ex.: 123456789012345')
+                                    ->helperText(new HtmlString('Só os números do ID do pixel. Onde achar: <strong>Gerenciador de Eventos da Meta › Fontes de dados</strong>. Com o pixel, seus anúncios ficam sabendo quem viu produtos, colocou na sacola e enviou pedido.'))
+                                    ->regex(StoreAnalytics::PIXEL_PATTERN)
+                                    ->validationMessages(['regex' => 'O ID do pixel tem só números (de 10 a 20 dígitos).'])
+                                    ->dehydrateStateUsing(fn (?string $state) => preg_replace('/\D/', '', (string) $state) ?: null)
+                                    ->maxLength(30),
+                                TextInput::make('ga_measurement_id')
+                                    ->label('Google Analytics 4')
+                                    ->placeholder('Ex.: G-AB12CD34EF')
+                                    ->helperText(new HtmlString('O ID da métrica, que começa com G-. Onde achar: <strong>Google Analytics › Administrador › Fluxos de dados</strong>.'))
+                                    ->regex('/^\s*[gG]-[A-Za-z0-9]{4,20}\s*$/')
+                                    ->validationMessages(['regex' => 'O ID começa com G-, ex.: G-AB12CD34EF.'])
+                                    ->dehydrateStateUsing(fn (?string $state) => filled($state) ? strtoupper(trim($state)) : null)
+                                    ->maxLength(30),
+                                Text::make('Eventos enviados: visita, produto visto, colocou na sacola, iniciou o pedido, pedido enviado pelo WhatsApp (como compra, com o valor e o cupom) e busca. As visitas da sua equipe, logada no painel, não são enviadas. Os dois são opcionais: preencha só o que você usa.'),
                             ]),
                     ]),
             ]);

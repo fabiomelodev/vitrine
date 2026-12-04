@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\StorefrontEvent;
+use App\Support\CartCoupon;
 use App\Support\Format;
 use App\Support\StorefrontTracker;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,6 +39,16 @@ class StorefrontController extends Controller
         }
 
         StorefrontTracker::visit($store, request());
+
+        // Link com cupom (ex.: /loja?cupom=VERAO10): já deixa o cupom na sacola.
+        if (filled($code = request()->query('cupom')) && is_string($code)) {
+            $error = CartCoupon::for($store)->apply($code);
+            $coupon = $error ? null : CartCoupon::for($store)->current();
+
+            session()->now('coupon_notice', $error
+                ? ['ok' => false, 'text' => $error]
+                : ['ok' => true, 'text' => "Cupom {$coupon->code} aplicado: {$coupon->label()}. O desconto aparece na sacola."]);
+        }
 
         return null;
     }
