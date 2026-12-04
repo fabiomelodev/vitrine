@@ -6,6 +6,7 @@ use App\Filament\Painel\Resources\Products\Pages\CreateProduct;
 use App\Filament\Painel\Resources\Products\Pages\EditProduct;
 use App\Filament\Painel\Resources\Products\Pages\ImportProducts;
 use App\Filament\Painel\Resources\Products\Pages\ListProducts;
+use App\Filament\Painel\Resources\Products\Pages\ProductStory;
 use App\Filament\Painel\Resources\Products\Schemas\ProductForm;
 use App\Filament\Painel\Resources\Products\Tables\ProductsTable;
 use App\Models\Product;
@@ -61,6 +62,7 @@ class ProductResource extends Resource
             'create' => CreateProduct::route('/create'),
             'import' => ImportProducts::route('/importar'),
             'edit' => EditProduct::route('/{record}/edit'),
+            'stories' => ProductStory::route('/{record}/stories'),
         ];
     }
 }

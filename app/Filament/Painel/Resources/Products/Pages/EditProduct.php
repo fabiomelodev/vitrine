@@ -40,6 +40,11 @@ class EditProduct extends EditRecord
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                 ->color('gray')
                 ->url(fn () => url(Filament::getTenant()->slug.'/p/'.$this->record->slug), shouldOpenInNewTab: true),
+            Action::make('stories')
+                ->label('Imagem para stories')
+                ->icon(Heroicon::OutlinedPhoto)
+                ->color('gray')
+                ->url(fn () => ProductResource::getUrl('stories', ['record' => $this->record])),
             DeleteAction::make(),
         ];
     }

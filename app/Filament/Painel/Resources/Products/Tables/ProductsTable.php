@@ -2,6 +2,8 @@
 
 namespace App\Filament\Painel\Resources\Products\Tables;
 
+use App\Filament\Painel\Resources\Products\ProductResource;
+use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -65,6 +67,12 @@ class ProductsTable
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('stories')
+                    ->label('Stories')
+                    ->tooltip('Imagem pronta para os stories')
+                    ->icon(Heroicon::OutlinedPhoto)
+                    ->color('gray')
+                    ->url(fn ($record) => ProductResource::getUrl('stories', ['record' => $record])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
