@@ -52,7 +52,7 @@ class StorefrontTrackingTest extends TestCase
         $this->withHeader('User-Agent', 'WhatsApp/2.23.20 A')->get('/atelierlume')->assertOk();
         $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1)')->get('/atelierlume')->assertOk();
 
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
         $this->withHeader('User-Agent', 'Mozilla/5.0 Chrome/120')->actingAs($owner)->get('/atelierlume')->assertOk();
 
         $this->assertSame(0, StorefrontEvent::count());
@@ -175,7 +175,7 @@ class StorefrontTrackingTest extends TestCase
 
     public function test_metrics_tabs_load(): void
     {
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
         $this->actingAs($owner);
 
         $this->get('/painel/atelierlume/metricas?aba=visitas')->assertOk()->assertSee('Funil da vitrine')->assertSee('?origem=instagram');

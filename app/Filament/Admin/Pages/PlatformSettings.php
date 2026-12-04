@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Models\Store;
 use App\Support\Document;
 use App\Support\Platform;
+use App\Support\StoreAnalytics;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -48,6 +49,10 @@ class PlatformSettings extends Page
 
     public string $legal_updated_at = '';
 
+    public string $platform_meta_pixel_id = '';
+
+    public string $platform_ga_id = '';
+
     /** Slug da loja mostrada como vitrine de exemplo na página inicial. */
     public string $demo_store = '';
 
@@ -64,6 +69,30 @@ class PlatformSettings extends Page
         $this->dpo_email = (string) Setting::get('dpo_email', '');
         $this->legal_updated_at = (string) Setting::get('legal_updated_at', '');
         $this->demo_store = (string) Setting::get('demo_store', '');
+        $this->platform_meta_pixel_id = (string) Setting::get('platform_meta_pixel_id', '');
+        $this->platform_ga_id = (string) Setting::get('platform_ga_id', '');
+    }
+
+    /**
+     * Pixel da Meta e Google Analytics da plataforma (site, cadastro e assinatura).
+     */
+    public function saveAnalytics(): void
+    {
+        $this->platform_meta_pixel_id = preg_replace('/[\s.\-]/', '', $this->platform_meta_pixel_id);
+        $this->platform_ga_id = strtoupper(trim($this->platform_ga_id));
+
+        $this->validate([
+            'platform_meta_pixel_id' => ['nullable', 'regex:'.StoreAnalytics::PIXEL_PATTERN],
+            'platform_ga_id' => ['nullable', 'regex:'.StoreAnalytics::GA_PATTERN],
+        ], [
+            'platform_meta_pixel_id.regex' => 'O ID do pixel tem só números (de 10 a 20 dígitos).',
+            'platform_ga_id.regex' => 'O ID começa com G-, ex.: G-AB12CD34EF.',
+        ]);
+
+        Setting::set('platform_meta_pixel_id', $this->platform_meta_pixel_id ?: null);
+        Setting::set('platform_ga_id', $this->platform_ga_id ?: null);
+
+        Notification::make()->title('Pixel e Analytics salvos')->body('Já valem no site, no cadastro e na assinatura. As vitrines continuam usando o Pixel de cada loja.')->success()->send();
     }
 
     /**

@@ -32,6 +32,32 @@
             </x-filament::section>
         </form>
 
+        <form wire:submit="saveAnalytics">
+            <x-filament::section heading="Pixel e Analytics da plataforma" description="Para medir os seus anúncios que trazem lojistas. Carregam na página inicial, nos termos, nas telas de entrar e de cadastro, em &quot;Criar minha loja&quot; e na Assinatura. As vitrines usam só o Pixel de cada loja.">
+                <div style="display: flex; flex-direction: column; gap: 1rem">
+                    <label style="display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500">Pixel da Meta
+                        <x-filament::input.wrapper :valid="! $errors->has('platform_meta_pixel_id')">
+                            <x-filament::input type="text" inputmode="numeric" wire:model="platform_meta_pixel_id" placeholder="Ex.: 123456789012345" />
+                        </x-filament::input.wrapper>
+                        @error('platform_meta_pixel_id')<span style="color: rgb(220 38 38); font-size: .8rem">{{ $message }}</span>@enderror
+                    </label>
+                    <label style="display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 500">Google Analytics 4
+                        <x-filament::input.wrapper :valid="! $errors->has('platform_ga_id')">
+                            <x-filament::input type="text" wire:model="platform_ga_id" placeholder="Ex.: G-AB12CD34EF" />
+                        </x-filament::input.wrapper>
+                        @error('platform_ga_id')<span style="color: rgb(220 38 38); font-size: .8rem">{{ $message }}</span>@enderror
+                    </label>
+                    <span style="font-size: .8rem; opacity: .75">
+                        Eventos: visita (PageView), <strong>cadastro concluído</strong> quando o lojista cria a primeira loja (CompleteRegistration / sign_up)
+                        e <strong>assinatura</strong> com o valor do plano (Subscribe / purchase). Suas visitas logado como admin não são enviadas.
+                    </span>
+                    <div>
+                        <x-filament::button type="submit">Salvar</x-filament::button>
+                    </div>
+                </div>
+            </x-filament::section>
+        </form>
+
         <form wire:submit="saveDemo">
             <x-filament::section heading="Vitrine de exemplo" description="Uma loja real para quem visita o site ver como a vitrine funciona. Aparece como &quot;Ver uma loja de exemplo&quot; na página inicial. Escolha uma loja com fotos bonitas e vários produtos.">
                 <div style="display: flex; flex-direction: column; gap: 1rem">

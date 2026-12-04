@@ -36,7 +36,7 @@ class HomeExtrasTest extends TestCase
 
     public function test_admin_picks_demo_store_and_home_links_to_it(): void
     {
-        $admin = User::where('email', 'admin@provador.test')->firstOrFail();
+        $admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
         $this->actingAs($admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
@@ -80,7 +80,7 @@ class HomeExtrasTest extends TestCase
 
     public function test_admin_testimonials_page_renders(): void
     {
-        $admin = User::where('email', 'admin@provador.test')->firstOrFail();
+        $admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
         $this->actingAs($admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 

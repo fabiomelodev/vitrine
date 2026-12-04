@@ -15,6 +15,13 @@
         <link rel="apple-touch-icon" href="{{ $platformLogo }}">
         <meta property="og:image" content="{{ url($platformLogo) }}">
     @endif
+    {{-- Pixel da Meta e Google Analytics da plataforma (admin › Configurações) --}}
+    @if (\App\Support\PlatformAnalytics::shouldLoad())
+        <x-analytics-tags
+            :pixel="\App\Support\PlatformAnalytics::pixelId()"
+            :ga="\App\Support\PlatformAnalytics::gaId()"
+            :events="\App\Support\PlatformAnalytics::pull()" />
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Instrument+Serif:ital@0;1&display=swap">

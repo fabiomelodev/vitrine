@@ -97,7 +97,7 @@ class PlatformMetricsTest extends TestCase
 
     public function test_dashboard_widgets_render_for_super_admin(): void
     {
-        $admin = User::where('email', 'admin@provador.test')->firstOrFail();
+        $admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
         $this->actingAs($admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 

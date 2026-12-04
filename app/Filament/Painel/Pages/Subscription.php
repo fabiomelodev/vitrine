@@ -9,6 +9,7 @@ use App\Actions\Billing\SyncSubscriptionPayments;
 use App\Models\Store;
 use App\Services\Asaas\AsaasException;
 use App\Support\Document;
+use App\Support\PlatformAnalytics;
 use App\Support\StoreTeam;
 use BackedEnum;
 use Filament\Facades\Filament;
@@ -102,8 +103,11 @@ class Subscription extends Page
             throw ValidationException::withMessages(['billing_document' => 'CPF ou CNPJ inválido.']);
         }
 
+        $hadSubscription = $this->store()->hasSubscription();
+
         if ($this->payment_method === 'card') {
             $this->submitCard($card, 'Assinatura criada!', 'O cartão será cobrado automaticamente todo mês.');
+            $this->trackSubscribe($hadSubscription);
 
             return;
         }
@@ -127,6 +131,7 @@ class Subscription extends Page
         }
 
         Notification::make()->title('Assinatura criada!')->body('Abrimos a cobrança para você escolher Pix, boleto ou cartão.')->success()->send();
+        $this->trackSubscribe($hadSubscription);
 
         if ($invoiceUrl) {
             $this->js('window.open('.json_encode($invoiceUrl).", '_blank')");
@@ -146,6 +151,20 @@ class Subscription extends Page
             $replacing ? 'Cartão atualizado' : 'Cobrança automática ativada',
             $replacing ? 'As próximas cobranças serão feitas no novo cartão.' : 'A partir de agora, a mensalidade é cobrada no cartão todo mês.',
         );
+    }
+
+    /**
+     * Conversão dos anúncios da plataforma: a loja passou a ter assinatura agora.
+     */
+    protected function trackSubscribe(bool $hadSubscription): void
+    {
+        $store = $this->store()->fresh(['plan']);
+
+        if ($hadSubscription || ! $store?->hasSubscription() || ! PlatformAnalytics::enabled()) {
+            return;
+        }
+
+        $this->js('window.exiboTrack && window.exiboTrack("subscribe", '.json_encode(PlatformAnalytics::subscription($store), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE).')');
     }
 
     protected function submitCard(SetupCardBilling $card, string $successTitle, string $successBody): void

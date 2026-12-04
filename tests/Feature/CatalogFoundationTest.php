@@ -46,7 +46,7 @@ class CatalogFoundationTest extends TestCase
 
     public function test_store_owner_can_open_own_store_panel(): void
     {
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
 
         $this->actingAs($owner)->get('/painel/atelierlume')
             ->assertOk()
@@ -66,8 +66,8 @@ class CatalogFoundationTest extends TestCase
 
     public function test_only_super_admin_can_open_admin_panel(): void
     {
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
-        $admin = User::where('email', 'admin@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
+        $admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
 
         $this->actingAs($owner)->get('/admin')->assertForbidden();
         $this->actingAs($admin)->get('/admin/stores')->assertOk();
@@ -75,7 +75,7 @@ class CatalogFoundationTest extends TestCase
 
     public function test_suspended_store_blocks_owner_panel(): void
     {
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
         Store::where('slug', 'atelierlume')->update(['is_active' => false]);
 
         $this->actingAs($owner)->get('/painel/atelierlume')->assertForbidden();

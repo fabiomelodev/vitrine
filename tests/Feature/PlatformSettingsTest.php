@@ -64,7 +64,7 @@ class PlatformSettingsTest extends TestCase
 
     public function test_admin_saves_legal_data(): void
     {
-        $admin = User::where('email', 'admin@provador.test')->firstOrFail();
+        $admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
         $this->actingAs($admin);
         \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
 
@@ -85,12 +85,12 @@ class PlatformSettingsTest extends TestCase
 
     public function test_company_data_appears_when_filled(): void
     {
-        Setting::set('company_name', 'Provador Tecnologia Ltda.');
+        Setting::set('company_name', 'ExiboMais Tecnologia Ltda.');
         Setting::set('company_document', '11222333000181');
 
-        $this->get('/')->assertSee('Provador Tecnologia Ltda. · CNPJ 11.222.333/0001-81');
-        $this->get('/termos')->assertSee('operada por Provador Tecnologia Ltda., CNPJ 11.222.333/0001-81');
-        $this->get('/privacidade')->assertSee('(Provador Tecnologia Ltda., CNPJ 11.222.333/0001-81)');
+        $this->get('/')->assertSee('ExiboMais Tecnologia Ltda. · CNPJ 11.222.333/0001-81');
+        $this->get('/termos')->assertSee('operada por ExiboMais Tecnologia Ltda., CNPJ 11.222.333/0001-81');
+        $this->get('/privacidade')->assertSee('(ExiboMais Tecnologia Ltda., CNPJ 11.222.333/0001-81)');
     }
 
     public function test_only_company_name_without_cnpj(): void
@@ -102,8 +102,8 @@ class PlatformSettingsTest extends TestCase
 
     public function test_settings_page_is_only_for_super_admin(): void
     {
-        $admin = User::where('email', 'admin@provador.test')->firstOrFail();
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
 
         $this->actingAs($admin)->get('/admin/configuracoes')->assertOk()->assertSee('Razão social');
         $this->actingAs($owner)->get('/admin/configuracoes')->assertForbidden();

@@ -79,8 +79,8 @@ class ServerChecksTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $admin = User::where('email', 'admin@provador.test')->firstOrFail();
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
 
         $this->actingAs($admin)->get('/admin/status-do-servidor')
             ->assertOk()

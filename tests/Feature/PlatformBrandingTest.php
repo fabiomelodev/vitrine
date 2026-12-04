@@ -28,7 +28,7 @@ class PlatformBrandingTest extends TestCase
         config(['app.name' => 'ExiboMais']);
         Storage::fake('public');
 
-        $this->admin = User::where('email', 'admin@provador.test')->firstOrFail();
+        $this->admin = User::where('email', 'admin@exibomais.test')->firstOrFail();
     }
 
     public function test_without_logo_the_app_name_is_shown(): void
@@ -90,7 +90,7 @@ class PlatformBrandingTest extends TestCase
 
     public function test_settings_page_is_only_for_super_admin(): void
     {
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
 
         $this->actingAs($owner)->get('/admin/configuracoes')->assertForbidden();
     }

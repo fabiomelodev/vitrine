@@ -19,7 +19,7 @@ class DemoStoreSeeder extends Seeder
     public function run(): void
     {
         $owner = User::query()->updateOrCreate(
-            ['email' => 'lojista@provador.test'],
+            ['email' => 'lojista@exibomais.test'],
             ['name' => 'Lojista Demo', 'password' => 'password'],
         );
 

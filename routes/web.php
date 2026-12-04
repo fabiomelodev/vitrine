@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use App\Models\Store;
 use Illuminate\Support\Facades\Route;
 
-// Site do Provador
+// Site da plataforma (página inicial, termos, privacidade)
 Route::get('/', [SiteController::class, 'home'])->name('site.home');
 Route::get('/termos', [SiteController::class, 'terms'])->name('site.terms');
 Route::get('/privacidade', [SiteController::class, 'privacy'])->name('site.privacy');

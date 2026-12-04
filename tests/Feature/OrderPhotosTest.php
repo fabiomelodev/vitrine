@@ -40,7 +40,7 @@ class OrderPhotosTest extends TestCase
         $this->assertSame('stores/1/products/geral.jpg', OrderForm::photoPath($other));
         $this->assertNull(OrderForm::photoPath($deleted));
 
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
 
         $this->actingAs($owner)
             ->get(OrderResource::getUrl('edit', ['record' => $order], tenant: $store))

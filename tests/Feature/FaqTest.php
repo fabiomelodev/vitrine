@@ -56,7 +56,7 @@ class FaqTest extends TestCase
 
     public function test_admin_page_renders(): void
     {
-        $this->actingAs(User::where('email', 'admin@provador.test')->firstOrFail());
+        $this->actingAs(User::where('email', 'admin@exibomais.test')->firstOrFail());
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         $this->get('/admin/perguntas-frequentes')->assertOk();

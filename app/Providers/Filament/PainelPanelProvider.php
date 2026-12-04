@@ -10,6 +10,7 @@ use App\Http\Middleware\EnsureStoreIsActive;
 use App\Livewire\Painel\NewOrderAlert;
 use App\Models\Store;
 use App\Support\Platform;
+use App\Support\PlatformAnalytics;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -64,6 +65,21 @@ class PainelPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::CONTENT_START,
                 fn () => view('filament.painel.subscription-banner'),
+            )
+            // Pixel/Analytics da plataforma: só no cadastro/entrada, em "Criar minha loja", na Assinatura
+            // e na primeira página depois de uma conversão (loja criada).
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => PlatformAnalytics::shouldLoad() && (
+                    request()->routeIs('filament.painel.auth.*', 'filament.painel.tenant.registration', '*assinatura*')
+                    || PlatformAnalytics::hasPending()
+                )
+                    ? Blade::render('<x-analytics-tags :pixel="$pixel" :ga="$ga" :events="$events" />', [
+                        'pixel' => PlatformAnalytics::pixelId(),
+                        'ga' => PlatformAnalytics::gaId(),
+                        'events' => PlatformAnalytics::pull(),
+                    ])
+                    : '',
             )
             // Manifesto: permite instalar o painel no celular (no iPhone, exigido para o push).
             ->renderHook(

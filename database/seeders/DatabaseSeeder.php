@@ -12,8 +12,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Em produção, só as perguntas frequentes: os usuários e a loja de exemplo têm a senha "password".
+        if (app()->isProduction()) {
+            $this->command?->warn('Produção: rodando só o FaqSeeder (usuários e loja de demonstração são só para o ambiente local).');
+            $this->call(FaqSeeder::class);
+
+            return;
+        }
+
         User::query()->updateOrCreate(
-            ['email' => 'admin@provador.test'],
+            ['email' => 'admin@exibomais.test'],
             ['name' => 'Super Admin', 'password' => 'password', 'is_super_admin' => true],
         );
 

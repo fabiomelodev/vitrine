@@ -17,7 +17,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('provador:miniaturas {--todas : Recria também as que já existem}', function () {
+Artisan::command('exibomais:miniaturas {--todas : Recria também as que já existem}', function () {
     $criadas = 0;
 
     Product::query()->whereNotNull('images')->chunkById(100, function ($products) use (&$criadas) {
@@ -31,21 +31,21 @@ Artisan::command('provador:miniaturas {--todas : Recria também as que já exist
     });
 
     $this->info("Miniaturas criadas: {$criadas}");
-})->purpose('Gera as miniaturas das fotos dos produtos');
+})->purpose('Gera as miniaturas das fotos dos produtos')->setAliases(['provador:miniaturas']); // nome antigo continua funcionando
 
 // Apaga eventos da vitrine com mais de 13 meses (precisa do agendador: php artisan schedule:run no cron).
 Schedule::command('model:prune', ['--model' => [StorefrontEvent::class]])->daily();
 
-Artisan::command('provador:avisos-assinatura', function () {
+Artisan::command('exibomais:avisos-assinatura', function () {
     $sent = SubscriptionMailer::checkAll();
 
     $this->info($sent === []
         ? 'Nenhum aviso para enviar.'
         : 'Avisos enviados: '.collect($sent)->map(fn ($n, $type) => "{$type}: {$n}")->implode(', '));
-})->purpose('Envia os e-mails de fim do teste, atraso e vitrine fora do ar');
+})->purpose('Envia os e-mails de fim do teste, atraso e vitrine fora do ar')->setAliases(['provador:avisos-assinatura']); // nome antigo continua funcionando
 
 // Avisos da assinatura, todo dia às 9h (horário de Brasília).
-Schedule::command('provador:avisos-assinatura')->dailyAt('09:00')->timezone('America/Sao_Paulo');
+Schedule::command('exibomais:avisos-assinatura')->dailyAt('09:00')->timezone('America/Sao_Paulo');
 
 Artisan::command('lojas:resumo-semanal
     {--loja= : Envia só para a loja com este endereço (slug)}

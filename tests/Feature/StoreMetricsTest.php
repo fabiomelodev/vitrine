@@ -144,7 +144,7 @@ class StoreMetricsTest extends TestCase
     public function test_metrics_page_loads_for_store_owner(): void
     {
         $this->order(OrderStatus::Confirmed, [['Vestido midi', 'Azul', 'M', 2, 100]]);
-        $owner = User::where('email', 'lojista@provador.test')->firstOrFail();
+        $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
 
         $this->actingAs($owner)->get('/painel/atelierlume/metricas')
             ->assertOk()

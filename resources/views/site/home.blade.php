@@ -440,6 +440,48 @@
         </div>
     </section>
 
+    {{-- Botão fixo no celular: aparece quando o botão do topo sai da tela e some na chamada final --}}
+    <div class="s-sticky-cta" id="sticky-cta" aria-hidden="true">
+        <a href="{{ url('painel/register') }}" class="btn btn-dark btn-lg btn-block" tabindex="-1">{{ $trialDays ? 'Criar minha loja grátis' : 'Criar minha loja' }} {!! $arrow !!}</a>
+        @if ($trialDays)
+            <span>{{ $trialDays }} dias grátis · sem cartão · sem fidelidade</span>
+        @endif
+    </div>
+
+    <script>
+        (function () {
+            var bar = document.getElementById('sticky-cta');
+            var heroCta = document.querySelector('.s-hero .s-actions');
+            var finalCta = document.querySelector('.s-cta');
+            if (!bar || !heroCta || !('IntersectionObserver' in window)) return;
+
+            var link = bar.querySelector('a');
+            var seen = { hero: true, final: false };
+
+            function update() {
+                var show = !seen.hero && !seen.final;
+                bar.classList.toggle('is-visible', show);
+                bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+                link.tabIndex = show ? 0 : -1;
+            }
+
+            new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.target === heroCta) seen.hero = e.isIntersecting || e.boundingClientRect.top > 0;
+                    if (e.target === finalCta) seen.final = e.isIntersecting;
+                });
+                update();
+            }).observe(heroCta);
+
+            if (finalCta) {
+                new IntersectionObserver(function (entries) {
+                    seen.final = entries[0].isIntersecting;
+                    update();
+                }).observe(finalCta);
+            }
+        })();
+    </script>
+
     <script>
         // "Veja funcionando": troca a tela do celular a cada 4s ou ao tocar num passo.
         (function () {
