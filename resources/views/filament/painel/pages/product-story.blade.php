@@ -92,10 +92,30 @@
                 <ol style="margin: 0; padding-left: 1.125rem; display: flex; flex-direction: column; gap: .5rem; font-size: .875rem">
                     <li>No celular, toque em <strong>Compartilhar</strong> e escolha o Instagram (ou baixe a imagem e abra nos stories).</li>
                     <li>Adicione o adesivo <strong>Link</strong> do Instagram com o link do produto:
-                        <div x-data="{ copied: false }" style="display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .375rem">
-                            <code style="font-size: .75rem; overflow-wrap: anywhere; opacity: .8">{{ $productUrl }}</code>
-                            <x-filament::button size="xs" color="gray" outlined
-                                x-on:click="navigator.clipboard.writeText(@js($productUrl)); copied = true; setTimeout(() => copied = false, 2000)">
+                        <div x-data="{
+                                copied: false,
+                                text: @js($productUrl),
+                                async copy() {
+                                    try {
+                                        await navigator.clipboard.writeText(this.text);
+                                    } catch (e) {
+                                        // Sem https (ex.: ambiente local) o navegador bloqueia a área de transferência: usa o jeito antigo.
+                                        const field = document.createElement('textarea');
+                                        field.value = this.text;
+                                        field.setAttribute('readonly', '');
+                                        field.style.position = 'fixed';
+                                        field.style.opacity = '0';
+                                        document.body.appendChild(field);
+                                        field.select();
+                                        document.execCommand('copy');
+                                        field.remove();
+                                    }
+                                    this.copied = true;
+                                    setTimeout(() => this.copied = false, 2000);
+                                },
+                            }" style="display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .375rem">
+                            <code style="font-size: .75rem; overflow-wrap: anywhere; opacity: .8; user-select: all">{{ $productUrl }}</code>
+                            <x-filament::button size="xs" color="gray" outlined x-on:click="copy()">
                                 <span x-text="copied ? 'Copiado!' : 'Copiar link'">Copiar link</span>
                             </x-filament::button>
                         </div>
