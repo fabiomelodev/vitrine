@@ -17,6 +17,7 @@ class StartSubscription
     public function __construct(
         protected AsaasClient $asaas,
         protected SyncSubscriptionPayments $syncPayments,
+        protected ForgetMissingAsaasIds $forgetMissing,
     ) {}
 
     /**
@@ -29,6 +30,10 @@ class StartSubscription
         if (! $plan) {
             throw new AsaasException('A loja não tem plano definido. Fale com o suporte.');
         }
+
+        // Cliente/assinatura de testes (sandbox) ou removidos no Asaas: começa do zero.
+        $this->forgetMissing->handle($store);
+        $store->refresh();
 
         if ($store->hasSubscription()) {
             return $store->subscriptionPayments()->whereNotIn('status', \App\Models\SubscriptionPayment::PAID_STATUSES)->value('invoice_url');

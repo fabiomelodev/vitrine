@@ -25,6 +25,7 @@ class SetupCardBilling
     public function __construct(
         protected AsaasClient $asaas,
         protected SyncSubscriptionPayments $syncPayments,
+        protected ForgetMissingAsaasIds $forgetMissing,
     ) {}
 
     /**
@@ -40,6 +41,9 @@ class SetupCardBilling
         }
 
         $store->fill($billing)->save();
+
+        // Cliente/assinatura de testes (sandbox) ou removidos no Asaas: começa do zero.
+        $this->forgetMissing->handle($store);
 
         $payload = [
             'creditCard' => [

@@ -98,11 +98,14 @@ class CardBillingTest extends TestCase
             'access_until' => $paidUntil,
         ])->save();
 
-        Http::fake([
-            '*/subscriptions/sub_old' => Http::response(['deleted' => true]),
-            '*/subscriptions/sub_new/payments' => Http::response(['data' => []]),
-            '*/subscriptions' => Http::response(['id' => 'sub_new', 'creditCard' => ['creditCardNumber' => '1111', 'creditCardBrand' => 'VISA']]),
-        ]);
+        Http::fake(fn ($request) => match (true) {
+            $request->method() === 'GET' && str_ends_with($request->url(), '/customers/cus_old') => Http::response(['id' => 'cus_old']),
+            $request->method() === 'GET' && str_ends_with($request->url(), '/subscriptions/sub_old') => Http::response(['id' => 'sub_old', 'status' => 'ACTIVE']),
+            $request->method() === 'DELETE' && str_ends_with($request->url(), '/subscriptions/sub_old') => Http::response(['deleted' => true]),
+            str_ends_with($request->url(), '/subscriptions/sub_new/payments') => Http::response(['data' => []]),
+            str_ends_with($request->url(), '/subscriptions') => Http::response(['id' => 'sub_new', 'creditCard' => ['creditCardNumber' => '1111', 'creditCardBrand' => 'VISA']]),
+            default => Http::response([], 404),
+        });
 
         app(SetupCardBilling::class)->handle($this->store->fresh(), $this->card, $this->billing, '200.100.50.25');
 
@@ -131,11 +134,15 @@ class CardBillingTest extends TestCase
 
         Http::fake([
             '*/subscriptions/sub_card/updateCreditCard' => Http::response(['id' => 'sub_card', 'creditCard' => ['creditCardNumber' => '4444', 'creditCardBrand' => 'MASTERCARD']]),
+            '*/subscriptions/sub_card' => Http::response(['id' => 'sub_card', 'status' => 'ACTIVE']),
+            '*/customers/cus_1' => Http::response(['id' => 'cus_1']),
         ]);
 
         app(SetupCardBilling::class)->handle($this->store->fresh(), [...$this->card, 'number' => '5555555555554444'], $this->billing, '200.100.50.25');
 
-        Http::assertSentCount(1);
+        // Só confere a assinatura e o cliente (GET) e troca o cartão: nada de assinatura nova.
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/subscriptions/sub_card/updateCreditCard'));
+        Http::assertNotSent(fn ($request) => $request->method() === 'POST' && str_ends_with($request->url(), '/subscriptions'));
 
         $store = $this->store->fresh();
         $this->assertSame('sub_card', $store->asaas_subscription_id);
@@ -177,5 +184,34 @@ class CardBillingTest extends TestCase
         Http::assertNothingSent();
 
         $this->get('/painel/loja-cartao/assinatura')->assertOk()->assertSee('Forma de pagamento')->assertSee('Cartão de crédito');
+    }
+
+    public function test_ids_from_sandbox_are_forgotten_and_recreated_in_production(): void
+    {
+        // Loja testada no sandbox: cliente e assinatura não existem na conta de produção.
+        $this->store->forceFill([
+            'subscription_status' => SubscriptionStatus::Trialing,
+            'asaas_customer_id' => 'cus_sandbox',
+            'asaas_subscription_id' => 'sub_sandbox',
+            'billing_method' => SetupCardBilling::METHOD_CARD,
+        ])->save();
+
+        Http::fake(fn ($request) => match (true) {
+            $request->method() === 'GET' && str_contains($request->url(), '/customers/cus_sandbox') => Http::response(['errors' => [['code' => 'invalid_object', 'description' => 'Não encontrado']]], 404),
+            $request->method() === 'GET' && str_contains($request->url(), '/subscriptions/sub_sandbox') => Http::response(['errors' => [['code' => 'invalid_object', 'description' => 'Não encontrado']]], 404),
+            $request->method() === 'POST' && str_ends_with($request->url(), '/customers') => Http::response(['id' => 'cus_prod']),
+            str_ends_with($request->url(), '/subscriptions/sub_prod/payments') => Http::response(['data' => []]),
+            $request->method() === 'POST' && str_ends_with($request->url(), '/subscriptions') => Http::response(['id' => 'sub_prod', 'creditCard' => ['creditCardNumber' => '1111', 'creditCardBrand' => 'VISA']]),
+            default => Http::response([], 404),
+        });
+
+        app(SetupCardBilling::class)->handle($this->store->fresh(), $this->card, $this->billing, '200.100.50.25');
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'sub_sandbox/updateCreditCard'));
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/subscriptions') && $request['customer'] === 'cus_prod');
+
+        $store = $this->store->fresh();
+        $this->assertSame('cus_prod', $store->asaas_customer_id);
+        $this->assertSame('sub_prod', $store->asaas_subscription_id);
     }
 }

@@ -33,7 +33,16 @@ class AsaasClient
     protected function check(Response $response): array
     {
         if ($response->failed()) {
-            $message = $response->json('errors.0.description') ?? 'Erro ao falar com o Asaas (HTTP '.$response->status().').';
+            $errors = collect($response->json('errors') ?? []);
+            $message = $errors->pluck('description')->filter()->unique()->implode(' ')
+                ?: 'Erro ao falar com o Asaas (HTTP '.$response->status().').';
+
+            // Registra o código do erro (sem dados do cartão) para descobrir a causa depois.
+            logger()->warning('Asaas recusou a requisição', [
+                'status' => $response->status(),
+                'codes' => $errors->pluck('code')->all(),
+                'message' => $message,
+            ]);
 
             throw new AsaasException($message);
         }
@@ -96,6 +105,38 @@ class AsaasClient
         $response = $this->http()->get("/payments/{$paymentId}");
 
         return $response->status() === 404 ? null : $this->check($response);
+    }
+
+    /**
+     * Cliente no Asaas. Null quando não existe nesta conta (ex.: criado no sandbox) ou foi removido.
+     */
+    public function getCustomer(string $customerId): ?array
+    {
+        $response = $this->http()->get("/customers/{$customerId}");
+
+        if ($response->status() === 404) {
+            return null;
+        }
+
+        $customer = $this->check($response);
+
+        return ($customer['deleted'] ?? false) ? null : $customer;
+    }
+
+    /**
+     * Assinatura no Asaas. Null quando não existe nesta conta ou foi removida.
+     */
+    public function getSubscription(string $subscriptionId): ?array
+    {
+        $response = $this->http()->get("/subscriptions/{$subscriptionId}");
+
+        if ($response->status() === 404) {
+            return null;
+        }
+
+        $subscription = $this->check($response);
+
+        return ($subscription['deleted'] ?? false) || ($subscription['status'] ?? null) === 'INACTIVE' ? null : $subscription;
     }
 
     public function deleteCustomer(string $customerId): array
