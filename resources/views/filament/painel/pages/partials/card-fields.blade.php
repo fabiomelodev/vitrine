@@ -6,7 +6,9 @@
 <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr))">
     <label style="{{ $field }}; grid-column: 1 / -1">Número do cartão
         <x-filament::input.wrapper :valid="! $errors->has('card_number')">
-            <x-filament::input type="text" inputmode="numeric" wire:model="card_number" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23" />
+            {{-- Espaços a cada 4 dígitos (American Express: 4-6-5). Cartões de até 19 dígitos também cabem. --}}
+            <x-filament::input type="text" inputmode="numeric" wire:model="card_number" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23"
+                x-mask:dynamic="/^3[47]/.test($input) ? '9999 999999 99999' : ($input.replace(/\D/g, '').length > 16 ? '9999 9999 9999 9999 999' : '9999 9999 9999 9999')" />
         </x-filament::input.wrapper>
         @error('card_number')<span style="{{ $error }}">{{ $message }}</span>@enderror
     </label>
