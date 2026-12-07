@@ -203,6 +203,20 @@ class Subscription extends Page
     /**
      * @return array{holder_name: string, number: string, expiry_month: string, expiry_year: string, cvv: string, postal_code: string, address_number: string}
      */
+    /**
+     * "0829" ou "082029" (sem a barra, se a máscara não rodar) viram "08/29" / "08/2029".
+     */
+    public static function normalizeExpiry(string $value): string
+    {
+        $value = trim($value);
+
+        if (preg_match('/^(\d{2})(\d{2}|\d{4})$/', $value, $m)) {
+            return $m[1].'/'.$m[2];
+        }
+
+        return $value;
+    }
+
     protected function validateCard(): array
     {
         $this->validate([
@@ -235,7 +249,7 @@ class Subscription extends Page
         }
 
         $expiry = null;
-        if (preg_match('/^\s*(\d{1,2})\s*\/\s*(\d{2}|\d{4})\s*$/', $this->card_expiry, $m) && (int) $m[1] >= 1 && (int) $m[1] <= 12) {
+        if (preg_match('/^\s*(\d{1,2})\s*\/\s*(\d{2}|\d{4})\s*$/', static::normalizeExpiry($this->card_expiry), $m) && (int) $m[1] >= 1 && (int) $m[1] <= 12) {
             $year = strlen($m[2]) === 2 ? 2000 + (int) $m[2] : (int) $m[2];
             $expiry = [str_pad($m[1], 2, '0', STR_PAD_LEFT), (string) $year];
 

@@ -18,7 +18,9 @@
     </label>
     <label style="{{ $field }}">Validade
         <x-filament::input.wrapper :valid="! $errors->has('card_expiry')">
-            <x-filament::input type="text" inputmode="numeric" wire:model="card_expiry" autocomplete="cc-exp" placeholder="MM/AA" maxlength="7" />
+            {{-- A barra entra sozinha (no celular o teclado numérico não tem "/"). O preenchimento automático com o ano em 4 dígitos (08/2029) também funciona. --}}
+            <x-filament::input type="text" inputmode="numeric" wire:model="card_expiry" autocomplete="cc-exp" placeholder="MM/AA" maxlength="7"
+                x-mask:dynamic="$input.replace(/\D/g, '').length > 4 ? '99/9999' : '99/99'" />
         </x-filament::input.wrapper>
         @error('card_expiry')<span style="{{ $error }}">{{ $message }}</span>@enderror
     </label>
@@ -30,7 +32,7 @@
     </label>
     <label style="{{ $field }}">CEP do titular
         <x-filament::input.wrapper :valid="! $errors->has('card_postal_code')">
-            <x-filament::input type="text" inputmode="numeric" wire:model="card_postal_code" autocomplete="postal-code" placeholder="00000-000" maxlength="9" />
+            <x-filament::input type="text" inputmode="numeric" wire:model="card_postal_code" autocomplete="postal-code" placeholder="00000-000" maxlength="9" x-mask="99999-999" />
         </x-filament::input.wrapper>
         @error('card_postal_code')<span style="{{ $error }}">{{ $message }}</span>@enderror
     </label>
