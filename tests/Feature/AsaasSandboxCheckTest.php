@@ -19,10 +19,8 @@ class AsaasSandboxCheckTest extends TestCase
             return match (true) {
                 $method === 'POST' && str_ends_with($url, '/customers') => Http::response(['id' => 'cus_diag']),
                 $method === 'DELETE' => Http::response(['deleted' => true]),
-                $method === 'POST' && str_ends_with($url, '/subscriptions') && ($request['creditCard']['number'] ?? null) === AsaasSandboxCheck::DECLINED_CARD
-                    => Http::response(['errors' => [['description' => 'Transação não autorizada.']]], 400),
-                $method === 'POST' && str_ends_with($url, '/subscriptions') && isset($request['creditCard'])
-                    => Http::response(['id' => 'sub_card', 'creditCard' => ['creditCardBrand' => 'VISA', 'creditCardNumber' => '4444']]),
+                $method === 'POST' && str_ends_with($url, '/subscriptions') && ($request['creditCard']['number'] ?? null) === AsaasSandboxCheck::DECLINED_CARD => Http::response(['errors' => [['description' => 'Transação não autorizada.']]], 400),
+                $method === 'POST' && str_ends_with($url, '/subscriptions') && isset($request['creditCard']) => Http::response(['id' => 'sub_card', 'creditCard' => ['creditCardBrand' => 'VISA', 'creditCardNumber' => '4444']]),
                 $method === 'POST' && str_ends_with($url, '/subscriptions') => Http::response(['id' => 'sub_inv']),
                 str_ends_with($url, '/subscriptions/sub_inv/payments') => Http::response(['data' => [['id' => 'pay_1', 'status' => 'PENDING']]]),
                 str_ends_with($url, '/payments/pay_1') => $pendingSurvives
@@ -38,7 +36,7 @@ class AsaasSandboxCheckTest extends TestCase
 
     protected function allEvents(): array
     {
-        return [...HandleAsaasWebhook::PAID, 'PAYMENT_OVERDUE', ...HandleAsaasWebhook::REVERSED, 'SUBSCRIPTION_DELETED', 'SUBSCRIPTION_INACTIVATED'];
+        return [...HandleAsaasWebhook::PAID, 'PAYMENT_OVERDUE', 'PAYMENT_DELETED', ...HandleAsaasWebhook::REVERSED, ...HandleAsaasWebhook::CARD_REFUSED, 'SUBSCRIPTION_DELETED', 'SUBSCRIPTION_INACTIVATED'];
     }
 
     protected function setUp(): void

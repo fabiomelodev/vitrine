@@ -4,6 +4,7 @@ namespace App\Actions\Billing;
 
 use App\Enums\SubscriptionStatus;
 use App\Models\Store;
+use App\Models\SubscriptionPayment;
 use App\Services\Asaas\AsaasClient;
 use App\Services\Asaas\AsaasException;
 use App\Support\Document;
@@ -36,7 +37,7 @@ class StartSubscription
         $store->refresh();
 
         if ($store->hasSubscription()) {
-            return $store->subscriptionPayments()->whereNotIn('status', \App\Models\SubscriptionPayment::PAID_STATUSES)->value('invoice_url');
+            return $store->subscriptionPayments()->whereNotIn('status', SubscriptionPayment::PAID_STATUSES)->value('invoice_url');
         }
 
         $store->fill($billing)->save();
@@ -53,10 +54,10 @@ class StartSubscription
             $store->forceFill(['asaas_customer_id' => $customer['id']])->save();
         }
 
-        $inTrial = $store->isOnTrial() && $store->trial_ends_at?->isFuture();
+        $inTrial = $store->hasTrialLeft();
 
         // Cancelou e voltou antes de acabar o período já pago: não cobra de novo esses dias.
-        $paidUntil = $store->subscription_status === SubscriptionStatus::Canceled && $store->access_until?->isFuture()
+        $paidUntil = ! $inTrial && $store->subscription_status === SubscriptionStatus::Canceled && $store->access_until?->isFuture()
             ? $store->access_until->copy()
             : null;
 
@@ -92,6 +93,7 @@ class StartSubscription
                 'asaas_subscription_id' => $subscription['id'],
                 'subscription_status' => SubscriptionStatus::Trialing,
                 'trial_ends_at' => $inTrial ? $store->trial_ends_at : now(),
+                'access_until' => null,
                 'past_due_since' => null,
             ])->save();
 

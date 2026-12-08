@@ -58,6 +58,18 @@
                             Assinatura mensal ativa no Asaas. As próximas cobranças chegam no e-mail <strong>{{ $store->billing_email }}</strong>.
                         @endif
                     </p>
+                    @if ($store->isOnTrial() && $store->trial_ends_at?->isFuture())
+                        @php($firstDue = $nextPayment?->due_date ?? $store->trial_ends_at)
+                        <div style="padding: .75rem 1rem; border-radius: .75rem; background: #EEF6F0; color: #1F5130; font-size: .875rem">
+                            Tudo certo! <strong>Nada foi cobrado hoje.</strong> Você continua no teste grátis e a 1ª mensalidade
+                            @if ($store->billing_method === \App\Actions\Billing\SetupCardBilling::METHOD_CARD)
+                                será cobrada no cartão em <strong>{{ $firstDue->format('d/m/Y') }}</strong>.
+                            @else
+                                vence em <strong>{{ $firstDue->format('d/m/Y') }}</strong>.
+                            @endif
+                            Por isso ela aparece como "pendente" em Cobranças.
+                        </div>
+                    @endif
                     <div style="display: flex; gap: .5rem; flex-wrap: wrap">
                         <x-filament::button color="gray" wire:click="refreshPayments" icon="heroicon-o-arrow-path">Atualizar cobranças</x-filament::button>
                         <x-filament::button color="danger" outlined wire:click="cancel"

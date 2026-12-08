@@ -160,8 +160,17 @@ class AsaasClient
         return str_contains((string) config('services.asaas.url'), 'sandbox');
     }
 
-    public function cancelSubscription(string $subscriptionId): array
+    /**
+     * Encerra a assinatura. Null quando ela já não existe nesta conta (ex.: criada no sandbox).
+     */
+    public function cancelSubscription(string $subscriptionId): ?array
     {
-        return $this->check($this->http()->delete("/subscriptions/{$subscriptionId}"));
+        $response = $this->http()->delete("/subscriptions/{$subscriptionId}");
+
+        if ($response->status() === 404) {
+            return null;
+        }
+
+        return $this->check($response);
     }
 }

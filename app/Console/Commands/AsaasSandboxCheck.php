@@ -246,6 +246,7 @@ class AsaasSandboxCheck extends Command
         $required = [
             ...HandleAsaasWebhook::PAID,
             'PAYMENT_OVERDUE',
+            'PAYMENT_DELETED',
             ...HandleAsaasWebhook::REVERSED,
             ...HandleAsaasWebhook::CARD_REFUSED,
             'SUBSCRIPTION_DELETED',

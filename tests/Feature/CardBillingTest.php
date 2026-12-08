@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Billing\CancelSubscription;
 use App\Actions\Billing\SetupCardBilling;
 use App\Enums\StoreRole;
 use App\Enums\SubscriptionStatus;
@@ -213,5 +214,114 @@ class CardBillingTest extends TestCase
         $store = $this->store->fresh();
         $this->assertSame('cus_prod', $store->asaas_customer_id);
         $this->assertSame('sub_prod', $store->asaas_subscription_id);
+    }
+
+    public function test_cancel_during_trial_and_subscribe_again_keeps_the_trial(): void
+    {
+        $this->store->forceFill([
+            'asaas_customer_id' => 'cus_t',
+            'asaas_subscription_id' => 'sub_t1',
+            'billing_method' => SetupCardBilling::METHOD_CARD,
+        ])->save();
+        $this->store->subscriptionPayments()->create([
+            'asaas_payment_id' => 'pay_t1', 'status' => 'PENDING', 'value' => 49.90, 'due_date' => $this->store->trial_ends_at->toDateString(),
+        ]);
+
+        Http::fake(fn ($request) => match (true) {
+            $request->method() === 'DELETE' && str_ends_with($request->url(), '/subscriptions/sub_t1') => Http::response(['deleted' => true]),
+            $request->method() === 'GET' && str_ends_with($request->url(), '/customers/cus_t') => Http::response(['id' => 'cus_t']),
+            str_ends_with($request->url(), '/subscriptions/sub_t2/payments') => Http::response(['data' => []]),
+            $request->method() === 'POST' && str_ends_with($request->url(), '/subscriptions') => Http::response(['id' => 'sub_t2']),
+            default => Http::response([], 404),
+        });
+
+        app(CancelSubscription::class)->handle($this->store->fresh());
+        app(SetupCardBilling::class)->handle($this->store->fresh(), $this->card, $this->billing, '200.100.50.25');
+
+        Http::assertSent(fn ($request) => $request->method() === 'POST' && str_ends_with($request->url(), '/subscriptions')
+            && $request['nextDueDate'] === $this->store->trial_ends_at->toDateString());
+
+        $store = $this->store->fresh();
+        $this->assertSame('sub_t2', $store->asaas_subscription_id);
+        $this->assertSame(SubscriptionStatus::Trialing, $store->subscription_status, 'Nada foi pago: continua em teste, não "ativa".');
+        $this->assertNull($store->access_until);
+    }
+
+    public function test_cancel_works_when_subscription_no_longer_exists_in_asaas(): void
+    {
+        $this->store->forceFill(['asaas_customer_id' => 'cus_sandbox', 'asaas_subscription_id' => 'sub_sandbox'])->save();
+
+        Http::fake(['*/subscriptions/sub_sandbox' => Http::response(['errors' => [['description' => 'Não encontrado']]], 404)]);
+
+        app(CancelSubscription::class)->handle($this->store->fresh());
+
+        $store = $this->store->fresh();
+        $this->assertSame(SubscriptionStatus::Canceled, $store->subscription_status);
+        $this->assertNull($store->asaas_subscription_id);
+    }
+
+    public function test_page_forgets_sandbox_ids_and_offers_to_subscribe_again(): void
+    {
+        // Teste acabou e a assinatura guardada é do sandbox: não existe na conta em uso.
+        $this->store->forceFill([
+            'trial_ends_at' => now()->subDays(6),
+            'asaas_customer_id' => 'cus_sandbox',
+            'asaas_subscription_id' => 'sub_sandbox',
+        ])->save();
+        $this->store->subscriptionPayments()->create([
+            'asaas_payment_id' => 'pay_sandbox', 'status' => 'PENDING', 'value' => 49.90, 'due_date' => now()->toDateString(),
+            'invoice_url' => 'https://sandbox.asaas.com/i/pay_sandbox',
+        ]);
+
+        Http::fake(['*' => Http::response(['errors' => [['description' => 'Não encontrado']]], 404)]);
+
+        $this->actingAs($this->owner)
+            ->get('/painel/loja-cartao/assinatura')
+            ->assertOk()
+            ->assertSee('Se ainda estiver no teste')
+            ->assertDontSee('Cancelar assinatura')
+            ->assertDontSee('sandbox.asaas.com');
+
+        $store = $this->store->fresh();
+        $this->assertNull($store->asaas_subscription_id);
+        $this->assertNull($store->asaas_customer_id);
+        $this->assertSame(0, $store->subscriptionPayments()->count());
+    }
+
+    public function test_page_explains_that_nothing_was_charged_during_trial(): void
+    {
+        $this->store->forceFill([
+            'asaas_customer_id' => 'cus_c1',
+            'asaas_subscription_id' => 'sub_c1',
+            'billing_method' => SetupCardBilling::METHOD_CARD,
+        ])->save();
+        $this->store->subscriptionPayments()->create([
+            'asaas_payment_id' => 'pay_c1', 'status' => 'PENDING', 'value' => 49.90, 'due_date' => $this->store->trial_ends_at->toDateString(),
+        ]);
+
+        Http::fake([
+            '*/customers/cus_c1' => Http::response(['id' => 'cus_c1']),
+            '*/subscriptions/sub_c1' => Http::response(['id' => 'sub_c1', 'status' => 'ACTIVE']),
+        ]);
+
+        $this->actingAs($this->owner)
+            ->get('/painel/loja-cartao/assinatura')
+            ->assertOk()
+            ->assertSee('Nada foi cobrado hoje.')
+            ->assertSee('será cobrada no cartão em', false)
+            ->assertSee($this->store->trial_ends_at->format('d/m/Y'));
+    }
+
+    public function test_deleted_payment_webhook_removes_the_open_charge(): void
+    {
+        $this->store->forceFill(['asaas_customer_id' => 'cus_c1', 'asaas_subscription_id' => 'sub_new'])->save();
+        $this->store->subscriptionPayments()->create(['asaas_payment_id' => 'pay_old', 'status' => 'PENDING', 'value' => 49.90, 'due_date' => now()->toDateString()]);
+        $this->store->subscriptionPayments()->create(['asaas_payment_id' => 'pay_paid', 'status' => 'RECEIVED', 'value' => 49.90, 'due_date' => now()->subMonth()->toDateString()]);
+
+        $headers = ['asaas-access-token' => 'segredo-webhook'];
+        $this->postJson('/webhooks/asaas', ['event' => 'PAYMENT_DELETED', 'payment' => ['id' => 'pay_old', 'subscription' => 'sub_old', 'customer' => 'cus_c1', 'status' => 'PENDING']], $headers)->assertOk();
+        $this->postJson('/webhooks/asaas', ['event' => 'PAYMENT_DELETED', 'payment' => ['id' => 'pay_paid', 'subscription' => 'sub_old', 'customer' => 'cus_c1']], $headers)->assertOk();
+
+        $this->assertSame(['pay_paid'], $this->store->subscriptionPayments()->pluck('asaas_payment_id')->all());
     }
 }

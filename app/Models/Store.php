@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Enums\SubscriptionStatus;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -127,7 +129,7 @@ class Store extends Model
     /**
      * Quando a vitrine sai do ar se nada for pago (null = não está prevista).
      */
-    public function blocksAt(): ?\Illuminate\Support\Carbon
+    public function blocksAt(): ?Carbon
     {
         return match ($this->subscription_status ?? SubscriptionStatus::Trialing) {
             SubscriptionStatus::PastDue => $this->past_due_since?->copy()->addDays(self::GRACE_DAYS),
@@ -141,7 +143,7 @@ class Store extends Model
     /**
      * Fim do período coberto pelo último pagamento válido (vencimento + 1 mês).
      */
-    public function paidThrough(): ?\Illuminate\Support\Carbon
+    public function paidThrough(): ?Carbon
     {
         $lastPaid = $this->subscriptionPayments()
             ->getQuery()
@@ -149,12 +151,26 @@ class Store extends Model
             ->whereIn('status', SubscriptionPayment::PAID_STATUSES)
             ->max('due_date');
 
-        return $lastPaid ? \Illuminate\Support\Carbon::parse($lastPaid)->addMonth() : null;
+        return $lastPaid ? Carbon::parse($lastPaid)->addMonth() : null;
     }
 
     public function isOnTrial(): bool
     {
         return $this->subscription_status === SubscriptionStatus::Trialing;
+    }
+
+    /**
+     * Ainda tem dias de teste grátis: está no teste, ou cancelou durante o teste sem nada pago.
+     * Quem assina de novo nessa situação volta para o teste (não vira "ativa" sem ter pago).
+     */
+    public function hasTrialLeft(): bool
+    {
+        if (! $this->trial_ends_at?->isFuture()) {
+            return false;
+        }
+
+        return $this->isOnTrial()
+            || ($this->subscription_status === SubscriptionStatus::Canceled && ! $this->paidThrough()?->isFuture());
     }
 
     public function trialDaysLeft(): ?int
@@ -293,7 +309,7 @@ class Store extends Model
 
     public function iconUrl(): ?string
     {
-        return \App\Support\Format::image($this->iconPath());
+        return Format::image($this->iconPath());
     }
 
     public function publicUrl(): string

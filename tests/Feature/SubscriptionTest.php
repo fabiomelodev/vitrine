@@ -212,10 +212,16 @@ class SubscriptionTest extends TestCase
         $this->store->forceFill([
             'subscription_status' => SubscriptionStatus::Canceled,
             'asaas_customer_id' => 'cus_7',
+            'trial_ends_at' => now()->subMonth(),
             'access_until' => $paidUntil,
         ])->save();
+        $this->store->subscriptionPayments()->create([
+            'asaas_payment_id' => 'pay_7', 'status' => 'RECEIVED', 'value' => 49.90,
+            'due_date' => $paidUntil->copy()->subMonth()->toDateString(), 'paid_at' => $paidUntil->copy()->subMonth()->toDateString(),
+        ]);
 
         Http::fake([
+            '*/customers/cus_7' => Http::response(['id' => 'cus_7']),
             '*/subscriptions/sub_77/payments' => Http::response(['data' => []]),
             '*/subscriptions' => Http::response(['id' => 'sub_77', 'status' => 'ACTIVE']),
         ]);

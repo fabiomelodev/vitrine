@@ -3,10 +3,12 @@
 namespace App\Filament\Painel\Pages;
 
 use App\Actions\Billing\CancelSubscription;
+use App\Actions\Billing\ForgetMissingAsaasIds;
 use App\Actions\Billing\SetupCardBilling;
 use App\Actions\Billing\StartSubscription;
 use App\Actions\Billing\SyncSubscriptionPayments;
 use App\Models\Store;
+use App\Models\SubscriptionPayment;
 use App\Services\Asaas\AsaasException;
 use App\Support\Document;
 use App\Support\PlatformAnalytics;
@@ -16,6 +18,7 @@ use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -68,8 +71,10 @@ class Subscription extends Page
         return StoreTeam::currentIsOwner();
     }
 
-    public function mount(): void
+    public function mount(ForgetMissingAsaasIds $forgetMissing): void
     {
+        $this->forgetMissingAsaasIds($forgetMissing);
+
         $store = $this->store();
         $user = auth()->user();
 
@@ -77,6 +82,26 @@ class Subscription extends Page
         $this->billing_document = (string) ($store->billing_document ?? '');
         $this->billing_email = (string) ($store->billing_email ?? $store->email ?? $user?->email ?? '');
         $this->billing_phone = (string) ($store->billing_phone ?? $store->whatsapp ?? '');
+    }
+
+    /**
+     * Loja com cliente/assinatura que não existem na conta do Asaas em uso (ex.: criados no sandbox):
+     * esquece os IDs ao abrir a página, para o lojista ver o formulário "Assinar" em vez de
+     * uma assinatura que não existe e cobranças que não podem ser pagas.
+     */
+    protected function forgetMissingAsaasIds(ForgetMissingAsaasIds $forgetMissing): void
+    {
+        $store = $this->store();
+
+        if (! $store->asaas_customer_id && ! $store->asaas_subscription_id) {
+            return;
+        }
+
+        try {
+            $forgetMissing->handle($store);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     protected function store(): Store
@@ -253,7 +278,7 @@ class Subscription extends Page
             $year = strlen($m[2]) === 2 ? 2000 + (int) $m[2] : (int) $m[2];
             $expiry = [str_pad($m[1], 2, '0', STR_PAD_LEFT), (string) $year];
 
-            if (now()->startOfMonth()->gt(\Illuminate\Support\Carbon::create($year, (int) $m[1], 1))) {
+            if (now()->startOfMonth()->gt(Carbon::create($year, (int) $m[1], 1))) {
                 $errors['card_expiry'] = 'Este cartão está vencido.';
             }
         } else {
@@ -316,6 +341,10 @@ class Subscription extends Page
             'store' => $store,
             'plan' => $store->plan,
             'payments' => $store->subscriptionPayments()->limit(12)->get(),
+            'nextPayment' => $store->subscriptionPayments()
+                ->whereIn('status', SubscriptionPayment::OPEN_STATUSES)
+                ->reorder('due_date')
+                ->first(),
             'productCount' => $store->products()->count(),
         ];
     }

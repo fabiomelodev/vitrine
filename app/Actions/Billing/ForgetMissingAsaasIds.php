@@ -3,6 +3,7 @@
 namespace App\Actions\Billing;
 
 use App\Models\Store;
+use App\Models\SubscriptionPayment;
 use App\Services\Asaas\AsaasClient;
 
 /**
@@ -30,6 +31,11 @@ class ForgetMissingAsaasIds
         if ($changes !== []) {
             logger()->info('Asaas: IDs antigos esquecidos na loja '.$store->getKey(), array_keys($changes));
             $store->forceFill($changes)->save();
+        }
+
+        // Cobranças em aberto da assinatura que não existe: os links não pagam nada nesta conta.
+        if (array_key_exists('asaas_subscription_id', $changes)) {
+            $store->subscriptionPayments()->whereIn('status', SubscriptionPayment::OPEN_STATUSES)->delete();
         }
     }
 }

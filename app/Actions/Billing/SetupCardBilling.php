@@ -75,7 +75,7 @@ class SetupCardBilling
 
         $this->ensureCustomer($store, $billing);
 
-        $inTrial = $store->isOnTrial() && $store->trial_ends_at?->isFuture();
+        $inTrial = $store->hasTrialLeft();
 
         // Período já pago (ativa, ou cancelada que ainda está no ar): o cartão só é cobrado quando ele acabar.
         $paidUntil = in_array($store->subscription_status, [SubscriptionStatus::Active, SubscriptionStatus::Canceled], true)
@@ -108,7 +108,7 @@ class SetupCardBilling
         ];
 
         $attributes += match (true) {
-            $inTrial => ['subscription_status' => SubscriptionStatus::Trialing],
+            $inTrial => ['subscription_status' => SubscriptionStatus::Trialing, 'access_until' => null, 'past_due_since' => null],
             $paidUntil !== null => ['subscription_status' => SubscriptionStatus::Active, 'access_until' => $paidUntil, 'past_due_since' => null],
             // Em atraso continua assim até o Asaas confirmar a cobrança do cartão (chega pelo webhook).
             $store->subscription_status === SubscriptionStatus::PastDue => [],

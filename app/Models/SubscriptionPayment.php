@@ -12,6 +12,9 @@ class SubscriptionPayment extends Model
     /** Status do Asaas que contam como pago. */
     public const PAID_STATUSES = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'];
 
+    /** Status do Asaas de cobrança ainda em aberto (pode ser paga ou removida). */
+    public const OPEN_STATUSES = ['PENDING', 'OVERDUE', 'AWAITING_RISK_ANALYSIS'];
+
     protected function casts(): array
     {
         return [

@@ -4,12 +4,13 @@ namespace App\Actions\Billing;
 
 use App\Enums\SubscriptionStatus;
 use App\Models\Store;
+use App\Models\SubscriptionPayment;
 use App\Notifications\SubscriptionNotice;
+use App\Support\SubscriptionMailer;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
-use Throwable;
-use App\Support\SubscriptionMailer;
 use Illuminate\Support\Carbon;
+use Throwable;
 
 /**
  * Atualiza a loja conforme os eventos do Asaas.
@@ -63,6 +64,18 @@ class HandleAsaasWebhook
 
     protected function handlePayment(string $event, array $payment): void
     {
+        // Cobrança removida no Asaas (ex.: a assinatura dela foi encerrada): some da lista do lojista.
+        if ($event === 'PAYMENT_DELETED') {
+            if (! empty($payment['id'])) {
+                SubscriptionPayment::query()
+                    ->where('asaas_payment_id', $payment['id'])
+                    ->whereNotIn('status', SubscriptionPayment::PAID_STATUSES)
+                    ->delete();
+            }
+
+            return;
+        }
+
         $store = $this->findStore($payment['subscription'] ?? null, $payment['customer'] ?? null);
 
         // Cobrança avulsa ou de outra integração: ignora.
