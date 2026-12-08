@@ -108,7 +108,7 @@ class PlatformMetrics
     {
         return (float) SubscriptionPayment::query()
             ->whereIn('status', SubscriptionPayment::PAID_STATUSES)
-            ->whereBetween('paid_at', [$from->toDateString(), $to->toDateString()])
+            ->whereBetween('paid_at', [$from->startOfDay()->toDateTimeString(), $to->endOfDay()->toDateTimeString()])
             ->sum('value');
     }
 
@@ -126,7 +126,7 @@ class PlatformMetrics
                     ->selectRaw('store_id, MIN(paid_at) as first_paid'),
                 'firsts',
             )
-            ->whereBetween('first_paid', [$from->toDateString(), $to->toDateString()])
+            ->whereBetween('first_paid', [$from->startOfDay()->toDateTimeString(), $to->endOfDay()->toDateTimeString()])
             ->count();
     }
 

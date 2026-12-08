@@ -1,3 +1,8 @@
+# ExiboMais
+
+Antes de qualquer tarefa, leia `docs/CONTEXTO.md`: resumo do projeto, decisões já tomadas, armadilhas e pendências.
+Responda e escreva a interface sempre em português do Brasil.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

@@ -12,6 +12,13 @@ use Filament\Support\Icons\Heroicon;
  */
 class Dashboard extends BaseDashboard
 {
+    protected static ?string $title = 'Painel de controle';
+
+    public static function getNavigationLabel(): string
+    {
+        return 'Painel de controle';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

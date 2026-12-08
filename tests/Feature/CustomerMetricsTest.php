@@ -32,7 +32,7 @@ class CustomerMetricsTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->store = Store::where('slug', 'atelierlume')->firstOrFail();
         $this->store->orders()->delete();
-        Store::query()->update(['weekly_summary' => false]); // só a loja do teste recebe o resumo
+        Store::query()->whereKeyNot($this->store->getKey())->update(['weekly_summary' => false]); // só a loja do teste recebe o resumo
         $this->store->forceFill(['email' => 'loja@example.com', 'weekly_summary' => true, 'weekly_summary_sent_at' => null])->save();
     }
 

@@ -68,8 +68,9 @@
             };
 
             // Eventos enviados pelos componentes da vitrine (sacola, produto).
+            // A chave é "name" porque "event" colide com o 1º parâmetro do dispatch() do Livewire.
             window.addEventListener('storefront-track', function (e) {
-                if (e.detail && e.detail.event) window.exiboTrack(e.detail.event, e.detail.params);
+                if (e.detail && e.detail.name) window.exiboTrack(e.detail.name, e.detail.params);
             });
 
             @foreach ($events as [$name, $params])

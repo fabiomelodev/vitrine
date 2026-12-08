@@ -247,7 +247,7 @@ class CartDrawer extends Component
     protected function track(string $event, array $items): void
     {
         if (StoreAnalytics::enabled($this->store())) {
-            $this->dispatch('storefront-track', event: $event, params: StoreAnalytics::payload($items));
+            $this->dispatch('storefront-track', name: $event, params: StoreAnalytics::payload($items));
         }
     }
 

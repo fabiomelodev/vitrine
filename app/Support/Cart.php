@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\Store;
 use Illuminate\Support\Collection;
 
@@ -33,7 +32,13 @@ class Cart
      */
     public function raw(): array
     {
-        return session($this->key(), []);
+        $lines = session($this->key(), []);
+
+        // Ignora o que não é linha de produto (sessões antigas guardavam o cupom aqui dentro).
+        return array_filter(
+            is_array($lines) ? $lines : [],
+            fn (mixed $line): bool => is_array($line) && isset($line['product_id'], $line['qty']),
+        );
     }
 
     public static function lineKey(int $productId, ?int $variantId): string

@@ -71,14 +71,14 @@ class StoreAnalyticsTest extends TestCase
             $options->call('selectSize', $variant->size);
         }
         $options->call('addToCart')
-            ->assertDispatched('storefront-track', fn ($name, $params) => $params['event'] === 'add_to_cart'
+            ->assertDispatched('storefront-track', fn ($name, $params) => $params['name'] === 'add_to_cart'
                 && $params['params']['items'][0]['id'] === (string) $product->id);
 
         Cart::for($this->store)->add($product->id, $variant?->id, 1);
 
         Livewire::test(CartDrawer::class, ['storeId' => $this->store->id, 'inline' => true])
             ->call('startCheckout')
-            ->assertDispatched('storefront-track', fn ($name, $params) => $params['event'] === 'begin_checkout');
+            ->assertDispatched('storefront-track', fn ($name, $params) => $params['name'] === 'begin_checkout');
     }
 
     public function test_order_page_sends_purchase_only_right_after_ordering(): void

@@ -226,7 +226,7 @@ class ProductOptions extends Component
         }
 
         $this->dispatch('storefront-track',
-            event: 'add_to_cart',
+            name: 'add_to_cart',
             params: StoreAnalytics::payload([StoreAnalytics::item($this->product(), $this->qty, $variant)]),
         );
     }

@@ -18,9 +18,13 @@ class CartCoupon
         return new self($store);
     }
 
+    /**
+     * Fora de "cart.{loja}": a sessão usa notação de ponto, e "cart.{loja}.coupon"
+     * gravaria o cupom dentro do array de linhas da sacola.
+     */
     protected function key(): string
     {
-        return 'cart.'.$this->store->getKey().'.coupon';
+        return 'cart_coupon.'.$this->store->getKey();
     }
 
     /** A loja tem algum cupom que pode ser usado agora? (para mostrar o campo na sacola) */

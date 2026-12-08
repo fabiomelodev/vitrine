@@ -95,7 +95,11 @@ class CardRefusedTest extends TestCase
         $this->postJson('/webhooks/asaas', ['event' => 'PAYMENT_CREDIT_CARD_CAPTURE_REFUSED', 'payment' => [...$this->payment('PENDING'), 'id' => 'pay_2']], $this->headers)->assertOk();
         $this->assertNotNull($this->store->fresh()->card_refused_at);
 
-        Http::fake(['*/subscriptions/sub_1/updateCreditCard' => Http::response(['id' => 'sub_1', 'creditCard' => ['creditCardNumber' => '1111', 'creditCardBrand' => 'VISA']])]);
+        Http::fake([
+            '*/subscriptions/sub_1/updateCreditCard' => Http::response(['id' => 'sub_1', 'creditCard' => ['creditCardNumber' => '1111', 'creditCardBrand' => 'VISA']]),
+            '*/subscriptions/sub_1' => Http::response(['id' => 'sub_1', 'status' => 'ACTIVE']),
+            '*/customers/cus_1' => Http::response(['id' => 'cus_1']),
+        ]);
 
         app(SetupCardBilling::class)->handle($this->store->fresh(), [
             'holder_name' => 'DONA', 'number' => '4111111111111111', 'expiry_month' => '08', 'expiry_year' => '2030',

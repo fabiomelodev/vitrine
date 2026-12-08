@@ -19,6 +19,16 @@ class Coupon extends Model
 
     public const FIXED = 'fixed';
 
+    /**
+     * Mesmos padrões da migration, para o modelo recém-criado já valer sem recarregar do banco.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_active' => true,
+        'uses' => 0,
+    ];
+
     protected function casts(): array
     {
         return [

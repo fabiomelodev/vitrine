@@ -43,7 +43,7 @@ class OrderPhotosTest extends TestCase
         $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
 
         $this->actingAs($owner)
-            ->get(OrderResource::getUrl('edit', ['record' => $order], tenant: $store))
+            ->get(OrderResource::getUrl('edit', ['record' => $order], panel: 'painel', tenant: $store))
             ->assertOk()
             ->assertSee(Storage::disk('public')->url('stores/1/products/azul.jpg'), false)
             ->assertSee('Peça apagada');
