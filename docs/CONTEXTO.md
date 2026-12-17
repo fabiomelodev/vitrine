@@ -119,6 +119,13 @@ Pixel/Analytics da plataforma), Status do servidor.
 **Site**
 - Página inicial com vitrine de exemplo (escolhida no admin), depoimentos e perguntas frequentes dinâmicos
   (`FaqSeeder` pode rodar em produção), botão fixo "Criar minha loja" no celular.
+- **Origem dos cadastros** (`App\Support\SiteAcquisition`, middleware `TrackSiteVisit`, página do admin
+  "Origem dos cadastros"): visitas anônimas ao site e ao cadastro em `site_visits` (uma por pessoa por dia, sem robôs
+  e sem quem está logado) e a origem da conta em `users.signup_source`. A origem vem de `?origem=` / `?utm_source=`
+  ou, sem parâmetro, do site anterior / app (o navegador do Instagram se identifica), com os mesmos nomes da vitrine.
+  Fica num cookie por 60 dias (primeira origem; link com origem sempre vale). Inspirado no rastreio da ZunMoto.
+  Canais de divulgação no admin (`AcquisitionChannel`, tela "Canais de divulgação"): nome + código do link
+  (`?origem=codigo`); o relatório usa o nome do canal e lista os links dos canais ligados.
 
 ## 6. Decisões já tomadas (não mudar sem conversar)
 
@@ -160,7 +167,7 @@ php artisan db:seed --class=FaqSeeder --force
    reais (`Http::preventStrayRequests()` em `tests/TestCase.php`): todo teste que fala com o Asaas precisa de `Http::fake()`.
 2. ~~Assinatura do sócio~~ — investigado em 08/12/2026. A loja `loja-do-gabriel` funcionou (estava no teste, a 1ª cobrança
    é no fim dele). A que falhou foi a `vendevende` (outra conta dele), com IDs do sandbox em produção. Corrigido no código.
-3. Conferir em produção: migrations aplicadas até `000034`, chaves VAPID, webhook do Asaas de produção apontando para
+3. Conferir em produção: migrations aplicadas até `000036`, chaves VAPID, webhook do Asaas de produção apontando para
    `https://exibomais.com.br/webhooks/asaas`, com o evento `PAYMENT_DELETED` marcado (novo).
 4. Adiados pelo dono (não fazer sem pedido): nota fiscal automática pelo Asaas, edição dos dados de cobrança pelo
    lojista, cláusula de reajuste nos Termos, exclusão automática de lojas após 6 meses, taxa de entrega por região.

@@ -196,15 +196,21 @@ class StorefrontTracker
         return substr(hash_hmac('sha256', now()->toDateString().'|'.$request->ip().'|'.$request->userAgent(), (string) config('app.key')), 0, 16);
     }
 
+    /** Robôs de busca, prévias de link (WhatsApp, Facebook...) e ferramentas automáticas. */
+    public static function isBot(Request $request): bool
+    {
+        $agent = (string) $request->userAgent();
+
+        return $agent !== '' && (bool) preg_match(self::BOT_PATTERN, $agent);
+    }
+
     public static function shouldIgnore(Store $store, Request $request): bool
     {
         if (app()->runningInConsole() && ! app()->runningUnitTests()) {
             return true;
         }
 
-        $agent = (string) $request->userAgent();
-
-        if ($agent !== '' && preg_match(self::BOT_PATTERN, $agent)) {
+        if (static::isBot($request)) {
             return true;
         }
 

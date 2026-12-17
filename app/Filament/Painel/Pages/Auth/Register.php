@@ -2,6 +2,7 @@
 
 namespace App\Filament\Painel\Pages\Auth;
 
+use App\Support\SiteAcquisition;
 use Filament\Auth\Pages\Register as BaseRegister;
 use Filament\Forms\Components\Checkbox;
 use Filament\Schemas\Schema;
@@ -34,6 +35,7 @@ class Register extends BaseRegister
     {
         unset($data['terms']);
         $data['terms_accepted_at'] = now();
+        $data['signup_source'] = SiteAcquisition::signupSource();
 
         return $data;
     }

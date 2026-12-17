@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Users\Pages\CreateUser;
 use App\Filament\Admin\Resources\Users\Pages\EditUser;
 use App\Filament\Admin\Resources\Users\Pages\ListUsers;
 use App\Models\User;
+use App\Support\SiteAcquisition;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -17,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
@@ -80,10 +82,17 @@ class UserResource extends Resource
                 TextColumn::make('email')->label('E-mail')->searchable(),
                 TextColumn::make('stores.name')->label('Lojas')->listWithLineBreaks()->limitList(2)->placeholder('—'),
                 IconColumn::make('is_super_admin')->label('Super admin')->boolean(),
+                TextColumn::make('signup_source')->label('Origem')
+                    ->formatStateUsing(fn (?string $state): string => SiteAcquisition::label($state))
+                    ->placeholder(SiteAcquisition::label(null))
+                    ->badge()->color('gray'),
                 TextColumn::make('created_at')->label('Cadastro')->date('d/m/Y')->sortable(),
             ])
             ->filters([
                 TernaryFilter::make('is_super_admin')->label('Super admin'),
+                SelectFilter::make('signup_source')->label('Origem')
+                    ->options(fn (): array => User::query()->whereNotNull('signup_source')->distinct()->orderBy('signup_source')->pluck('signup_source')
+                        ->mapWithKeys(fn (string $source): array => [$source => SiteAcquisition::label($source)])->all()),
             ])
             ->recordActions([
                 EditAction::make(),

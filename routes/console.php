@@ -1,17 +1,19 @@
 <?php
 
 use App\Models\Product;
+use App\Models\SiteVisit;
 use App\Models\StorefrontEvent;
 use App\Models\User;
+use App\Support\ImageThumbs;
 use App\Support\PushNotifier;
 use App\Support\ServerChecks;
 use App\Support\SubscriptionMailer;
 use App\Support\WeeklySummary;
-use App\Support\ImageThumbs;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
+use Minishlink\WebPush\VAPID;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -33,8 +35,8 @@ Artisan::command('exibomais:miniaturas {--todas : Recria também as que já exis
     $this->info("Miniaturas criadas: {$criadas}");
 })->purpose('Gera as miniaturas das fotos dos produtos')->setAliases(['provador:miniaturas']); // nome antigo continua funcionando
 
-// Apaga eventos da vitrine com mais de 13 meses (precisa do agendador: php artisan schedule:run no cron).
-Schedule::command('model:prune', ['--model' => [StorefrontEvent::class]])->daily();
+// Apaga eventos da vitrine e visitas do site com mais de 13 meses (precisa do agendador: php artisan schedule:run no cron).
+Schedule::command('model:prune', ['--model' => [StorefrontEvent::class, SiteVisit::class]])->daily();
 
 Artisan::command('exibomais:avisos-assinatura', function () {
     $sent = SubscriptionMailer::checkAll();
@@ -66,15 +68,15 @@ Artisan::command('lojas:resumo-semanal
 Schedule::command('lojas:resumo-semanal')->weeklyOn(1, '08:00')->timezone('America/Sao_Paulo');
 
 Artisan::command('push:chaves', function () {
-    if (! class_exists(\Minishlink\WebPush\VAPID::class)) {
+    if (! class_exists(VAPID::class)) {
         $this->error('Instale o pacote antes: composer require minishlink/web-push');
 
         return 1;
     }
 
     try {
-        $keys = \Minishlink\WebPush\VAPID::createVapidKeys();
-    } catch (\Throwable $e) {
+        $keys = VAPID::createVapidKeys();
+    } catch (Throwable $e) {
         $this->error('O OpenSSL do PHP não conseguiu criar as chaves ('.$e->getMessage().').');
 
         if (PHP_OS_FAMILY === 'Windows') {

@@ -7,6 +7,7 @@ use App\Filament\Painel\Pages\Tenancy\EditStoreProfile;
 use App\Filament\Painel\Pages\Tenancy\RegisterStore;
 use App\Http\Middleware\EnsureStoreHasSubscription;
 use App\Http\Middleware\EnsureStoreIsActive;
+use App\Http\Middleware\TrackSiteVisit;
 use App\Livewire\Painel\NewOrderAlert;
 use App\Models\Store;
 use App\Support\Platform;
@@ -20,11 +21,11 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -111,6 +112,8 @@ class PainelPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                // Conta a visita à página de cadastro e guarda a origem (as rotas do painel não passam pelo grupo "web").
+                TrackSiteVisit::class,
             ])
             ->authMiddleware([
                 Authenticate::class,
