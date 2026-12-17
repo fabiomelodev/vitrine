@@ -9,8 +9,8 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\StorefrontEvent;
 use App\Models\User;
-use App\Support\StoreMetrics;
 use App\Support\StorefrontTracker;
+use App\Support\StoreMetrics;
 use App\Support\VisitMetrics;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,7 +39,7 @@ class StorefrontTrackingTest extends TestCase
 
     public function test_visit_is_counted_once_per_day_with_its_source(): void
     {
-        $this->get('/atelierlume?origem=instagram')->assertOk();
+        $this->get('/atelierlume?utm_source=instagram')->assertOk();
         $this->get('/atelierlume/produtos')->assertOk();
         $this->get('/atelierlume')->assertOk();
 
@@ -178,7 +178,7 @@ class StorefrontTrackingTest extends TestCase
         $owner = User::where('email', 'lojista@exibomais.test')->firstOrFail();
         $this->actingAs($owner);
 
-        $this->get('/painel/atelierlume/metricas?aba=visitas')->assertOk()->assertSee('Funil da vitrine')->assertSee('?origem=instagram');
+        $this->get('/painel/atelierlume/metricas?aba=visitas')->assertOk()->assertSee('Funil da vitrine')->assertSee('?utm_source=instagram');
         $this->get('/painel/atelierlume/metricas?aba=produtos')->assertOk()->assertSee('Buscas sem resultado')->assertSee('Procura por esgotados');
         $this->get('/painel/atelierlume/metricas')->assertOk()->assertSee('Mais vendidos');
     }

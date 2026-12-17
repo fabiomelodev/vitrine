@@ -130,10 +130,10 @@ class Metrics extends Page
             'byDay' => $visits->visitorsByDay($from, $to),
             'sources' => $visits->sources($from, $to),
             'shareLinks' => [
-                ['Instagram (bio e stories)', $base.'?origem=instagram'],
-                ['WhatsApp (status e grupos)', $base.'?origem=whatsapp'],
-                ['Facebook', $base.'?origem=facebook'],
-                ['TikTok', $base.'?origem=tiktok'],
+                ['Instagram (bio e stories)', $base.'?utm_source=instagram'],
+                ['WhatsApp (status e grupos)', $base.'?utm_source=whatsapp'],
+                ['Facebook', $base.'?utm_source=facebook'],
+                ['TikTok', $base.'?utm_source=tiktok'],
             ],
         ];
     }

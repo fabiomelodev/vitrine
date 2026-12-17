@@ -69,7 +69,7 @@ class ProductStory extends Page
             ->values()
             ->all();
 
-        $productUrl = url($store->slug.'/p/'.$product->slug).'?origem=instagram';
+        $productUrl = url($store->slug.'/p/'.$product->slug).'?utm_source=instagram';
 
         return [
             'photos' => $photos,

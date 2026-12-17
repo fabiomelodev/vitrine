@@ -23,7 +23,7 @@ class ProductStoryTest extends TestCase
             ->assertOk()
             ->assertSee('Imagem para stories')
             ->assertSee('js/story-maker.js', false)
-            ->assertSee(url("atelierlume/p/{$product->slug}").'?origem=instagram', false);
+            ->assertSee(url("atelierlume/p/{$product->slug}").'?utm_source=instagram', false);
 
         $this->assertFileExists(public_path('js/story-maker.js'));
     }

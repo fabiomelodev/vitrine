@@ -99,7 +99,7 @@ class StorefrontTracker
         $sourceKey = static::sessionKey($store, 'source');
         $detected = static::detectSource($request, $store);
 
-        // Um link com origem (ex.: ?origem=instagram) sempre vale; senão mantém a primeira origem da sessão.
+        // Um link com origem (ex.: ?utm_source=instagram ou ?origem=instagram) sempre vale; senão mantém a primeira origem da sessão.
         if ($detected !== null && ($request->filled('origem') || $request->filled('utm_source') || ! session()->has($sourceKey))) {
             session()->put($sourceKey, $detected);
         }
@@ -125,7 +125,7 @@ class StorefrontTracker
     }
 
     /**
-     * Origem pela URL (?origem= ou ?utm_source=), pelo site anterior ou pelo app.
+     * Origem pela URL (?utm_source= ou ?origem=), pelo site anterior ou pelo app.
      * Retorna null quando a pessoa está navegando dentro da própria vitrine.
      */
     public static function detectSource(Request $request, ?Store $store = null): ?string

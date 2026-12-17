@@ -152,7 +152,7 @@
                             </x-filament::button>
                         </div>
                     </li>
-                    <li>O link já vai com <code>?origem=instagram</code>: as visitas que vierem dos stories aparecem em Métricas › Visitas.</li>
+                    <li>O link já vai com <code>?utm_source=instagram</code>: as visitas que vierem dos stories aparecem em Métricas › Visitas.</li>
                 </ol>
             </x-filament::section>
         </div>

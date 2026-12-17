@@ -82,7 +82,7 @@ Pixel/Analytics da plataforma), Status do servidor.
 
 **Métricas** (`App\Support\StoreMetrics`, `VisitMetrics`, `CustomerMetrics`, `StorefrontTracker`)
 - Eventos anônimos da vitrine em `storefront_events` (HMAC diário do visitante; ignora robôs e a equipe da loja;
-  podados após 400 dias). Origem por `?origem=instagram` etc.
+  podados após 400 dias). Origem por `?utm_source=instagram` etc. (`?origem=` também vale).
 - Resumo semanal por e-mail: `lojas:resumo-semanal` (segunda 8h). Opção de desligar no perfil da loja.
 
 **Assinatura (Asaas API v3)** — `App\Services\Asaas\AsaasClient`, `app/Actions/Billing/*`
