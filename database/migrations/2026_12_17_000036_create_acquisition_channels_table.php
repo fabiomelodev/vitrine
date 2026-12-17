@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Canais de divulgação: o código (slug) vai no link, ex.: exibomais.com.br/?origem=instagram.
+        // Canais de divulgação: o código (slug) vai no link, ex.: exibomais.com.br/?utm_source=instagram.
         Schema::create('acquisition_channels', function (Blueprint $table) {
             $table->id();
             $table->string('name', 60);

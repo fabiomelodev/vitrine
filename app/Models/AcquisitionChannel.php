@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 /**
  * Canal de divulgação da plataforma (Instagram, panfleto, parceiro...). O código (slug) vai no link:
- * exibomais.com.br/?origem=panfleto. Visitas e cadastros com esse código aparecem com o nome do canal.
+ * exibomais.com.br/?utm_source=panfleto. Visitas e cadastros com esse código aparecem com o nome do canal.
  */
 #[Fillable(['name', 'slug', 'is_active'])]
 class AcquisitionChannel extends Model

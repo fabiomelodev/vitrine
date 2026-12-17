@@ -24,7 +24,7 @@ use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
 /**
- * Canais de divulgação da plataforma: cada um tem um link próprio (?origem=codigo)
+ * Canais de divulgação da plataforma: cada um tem um link próprio (?utm_source=codigo)
  * e aparece com o nome cadastrado no relatório "Origem dos cadastros".
  */
 class AcquisitionChannelResource extends Resource
@@ -60,7 +60,7 @@ class AcquisitionChannelResource extends Resource
                     }),
                 TextInput::make('slug')
                     ->label('Código no link')
-                    ->prefix(rtrim((string) config('app.url'), '/').'/?origem=')
+                    ->prefix(rtrim((string) config('app.url'), '/').'/?utm_source=')
                     ->helperText('Letras minúsculas, números e hífen. Trocar o código depois separa os números antigos dos novos.')
                     ->required()->maxLength(30)
                     ->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')

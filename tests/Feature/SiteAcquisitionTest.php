@@ -50,7 +50,8 @@ class SiteAcquisitionTest extends TestCase
 
     public function test_link_with_origin_is_normalized(): void
     {
-        $this->withHeader('User-Agent', self::BROWSER)->get('/?origem=Insta')->assertCookie(SiteAcquisition::COOKIE, 'instagram');
+        $this->withHeader('User-Agent', self::BROWSER)->get('/?utm_source=Insta')->assertCookie(SiteAcquisition::COOKIE, 'instagram');
+        $this->assertSame(rtrim(config('app.url'), '/').'/?utm_source=instagram', SiteAcquisition::shareUrl('instagram'));
         $this->assertSame('instagram', SiteVisit::sole()->source);
 
         $this->assertSame('whatsapp', StorefrontTracker::normalizeSource('zap'));
@@ -157,7 +158,7 @@ class SiteAcquisitionTest extends TestCase
         AcquisitionChannel::create(['name' => 'Panfleto da feira', 'slug' => 'panfleto-feira']);
         AcquisitionChannel::create(['name' => 'Parceiro antigo', 'slug' => 'parceiro', 'is_active' => false]);
 
-        $this->withHeader('User-Agent', self::BROWSER)->get('/?origem=panfleto-feira');
+        $this->withHeader('User-Agent', self::BROWSER)->get('/?utm_source=panfleto-feira');
 
         $rows = AcquisitionReport::rows('30')->keyBy('name');
         $this->assertSame(1, $rows['Panfleto da feira']['visits']);
@@ -167,8 +168,8 @@ class SiteAcquisitionTest extends TestCase
         $this->actingAs(User::where('email', 'admin@exibomais.test')->firstOrFail())
             ->get('/admin/origem-dos-cadastros')
             ->assertSee('Panfleto da feira')
-            ->assertSee(rtrim(config('app.url'), '/').'/?origem=panfleto-feira')
-            ->assertDontSee('/?origem=parceiro');
+            ->assertSee(rtrim(config('app.url'), '/').'/?utm_source=panfleto-feira')
+            ->assertDontSee('/?utm_source=parceiro');
     }
 
     public function test_admin_creates_a_channel_and_bad_codes_are_refused(): void

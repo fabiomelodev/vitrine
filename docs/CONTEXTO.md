@@ -121,11 +121,11 @@ Pixel/Analytics da plataforma), Status do servidor.
   (`FaqSeeder` pode rodar em produção), botão fixo "Criar minha loja" no celular.
 - **Origem dos cadastros** (`App\Support\SiteAcquisition`, middleware `TrackSiteVisit`, página do admin
   "Origem dos cadastros"): visitas anônimas ao site e ao cadastro em `site_visits` (uma por pessoa por dia, sem robôs
-  e sem quem está logado) e a origem da conta em `users.signup_source`. A origem vem de `?origem=` / `?utm_source=`
+  e sem quem está logado) e a origem da conta em `users.signup_source`. A origem vem de `?utm_source=` (`?origem=` também vale)
   ou, sem parâmetro, do site anterior / app (o navegador do Instagram se identifica), com os mesmos nomes da vitrine.
   Fica num cookie por 60 dias (primeira origem; link com origem sempre vale). Inspirado no rastreio da ZunMoto.
   Canais de divulgação no admin (`AcquisitionChannel`, tela "Canais de divulgação"): nome + código do link
-  (`?origem=codigo`); o relatório usa o nome do canal e lista os links dos canais ligados.
+  (`?utm_source=codigo`); o relatório usa o nome do canal e lista os links dos canais ligados.
 
 ## 6. Decisões já tomadas (não mudar sem conversar)
 

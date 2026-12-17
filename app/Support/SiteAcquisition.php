@@ -12,7 +12,7 @@ use Throwable;
 /**
  * "De onde vêm os lojistas": origem das visitas ao site da plataforma e das contas novas.
  *
- * A origem vem do link (?origem=instagram ou ?utm_source=instagram) ou, sem parâmetro, do site anterior
+ * A origem vem do link (?utm_source=instagram; ?origem=instagram também vale) ou, sem parâmetro, do site anterior
  * ou do navegador do app (o do Instagram se identifica). Ela fica num cookie por 60 dias e vai para
  * a conta quando a pessoa se cadastra. Usa os mesmos nomes de origem das métricas da vitrine.
  */
@@ -83,7 +83,7 @@ class SiteAcquisition
 
     public static function shareUrl(string $source): string
     {
-        return rtrim((string) config('app.url'), '/').'/?origem='.$source;
+        return rtrim((string) config('app.url'), '/').'/?utm_source='.$source;
     }
 
     /** Robôs e quem já está logado (lojistas, admin) não contam como visita. */
